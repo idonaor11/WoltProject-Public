@@ -3,18 +3,13 @@
 
 #include <string>
 #include <memory>
-
-// Abstract interface for SOLID principles
-class Command {
-public:
-    virtual ~Command() = default;
-    virtual std::string getName() const = 0;
-};
+#include "Command.h"
 
 // Stub for HelpCommand
 class HelpCommand : public Command {
 public:
     std::string getName() const override { return "help"; }
+    void execute() override {}
 };
 
 // The Parser we are testing (PW-13)
