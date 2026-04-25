@@ -1,15 +1,15 @@
 #include "CommandParser.h"
 #include "AddCommand.h"
+#include "RecommendCommand.h"
 #include <sstream>
 #include <vector>
-#include <algorithm>
 
 /**
  * PW-13: Implementation of the parse method.
- * Supports "help" and "add" commands.
+ * Handles help, add, and recommend commands with silent error handling (PW-14).
  */
 std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
-    // Requirement: No tabs allowed in input (only spaces)
+    // Check that there are no tabs in input (only spaces allowed)
     if (input.find('\t') != std::string::npos) {
         return nullptr;
     }
@@ -17,30 +17,33 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
     std::stringstream ss(input);
     std::string firstWord;
 
+    // Extract the first word (the command)
     if (!(ss >> firstWord)) {
         return nullptr;
     }
 
+    // Handle help command
     if (firstWord == "help") {
         return std::make_unique<HelpCommand>();
     }
 
+    // Handle add command
     if (firstWord == "add") {
         int userId;
-        // Reading the user ID
         if (!(ss >> userId)) return nullptr;
 
         std::vector<int> productIds;
         int pid;
-        // Reading the list of products (can contain a large number of IDs)
         while (ss >> pid) {
             productIds.push_back(pid);
         }
-        // Return nullptr if parsing failed before reaching end of input (e.g., non-numeric noise)
+
+        // If loop stopped due to non-numeric input (e.g., "abc")
         if (ss.fail() && !ss.eof()) {
             return nullptr;
         }
-        // Check that there is at least one product as required
+
+        // Requirement: Must have at least one product
         if (productIds.empty()) {
             return nullptr;
         }
@@ -48,5 +51,24 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
         return std::make_unique<AddCommand>(userId, productIds);
     }
 
+    // Handle recommend command
+    if (firstWord == "recommend") {
+        int userId, productId;
+        
+        // Read exactly two integers
+        if (!(ss >> userId >> productId)) {
+            return nullptr;
+        }
+
+        // Check for extra trailing characters
+        std::string extra;
+        if (ss >> extra) {
+            return nullptr;
+        }
+
+        return std::make_unique<RecommendCommand>(userId, productId);
+    }
+
+    // Unknown command - return nullptr for silent ignore
     return nullptr;
 }

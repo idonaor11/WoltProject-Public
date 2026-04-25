@@ -60,3 +60,26 @@ TEST(CommandParserTest, ReturnsNullForNonNumericProduct) {
     
     EXPECT_EQ(cmd, nullptr);
 }
+
+// --- New Tests for RECOMMEND Command (RED Phase) ---
+
+TEST(CommandParserTest, ParsesRecommendCommandSuccess) {
+    /* Test valid command parsing with correct arguments */
+    CommandParser parser;
+    auto cmd = parser.parse("recommend 1 104");
+    
+    ASSERT_NE(cmd, nullptr);
+    EXPECT_EQ(cmd->getName(), "recommend");
+}
+
+TEST(CommandParserTest, ReturnsNullForRecommendMissingArgs) {
+    /* Ensure parser fails when an argument is missing */
+    CommandParser parser;
+    EXPECT_EQ(parser.parse("recommend 1"), nullptr);
+}
+
+TEST(CommandParserTest, ReturnsNullForRecommendExtraArgs) {
+    /* Ensure parser fails when extra arguments are provided */
+    CommandParser parser;
+    EXPECT_EQ(parser.parse("recommend 1 104 999"), nullptr);
+}

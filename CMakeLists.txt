@@ -14,7 +14,7 @@ FetchContent_MakeAvailable(googletest)
 
 # Define the test executable
 # Note the paths: the files are located in the src and tests folders
-add_executable(runTests tests/parser_test.cpp src/CommandParser.cpp src/AddCommand.cpp)
+add_executable(runTests tests/parser_test.cpp src/CommandParser.cpp src/AddCommand.cpp src/RecommendCommand.cpp )
 
 # Link to the gtest_main library (which provides an automatic main for the tests)
 target_link_libraries(runTests gtest_main)
