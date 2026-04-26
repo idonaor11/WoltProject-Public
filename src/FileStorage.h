@@ -5,6 +5,7 @@
 #include <map>
 #include <vector>
 #include <string>
+#include <fstream>
 
 class FileStorage : public IUserStorage {
 private:
@@ -15,7 +16,33 @@ public:
     virtual ~FileStorage() = default;
 
     void saveData() override {
-       
+
+        // Open out stream to the file.
+        std::ofstream oFile(filePath);
+
+        // If the file didnt open well, return.
+        if(!oFile.is_open()) {
+            return;
+        }
+        // Go through the map and save each valid.
+        for (const auto& [userId, products] : userData) {
+            
+            // Skip invalid user IDs, or empty product lists.
+            if (userId <= 0 || products.empty()) {
+                continue; // Skip this entry and move to the next one
+            }
+
+            // Write userId followed by its products
+            oFile << userId << ":";
+            for (size_t i = 0; i < products.size(); ++i) {
+                // Add a comma between products, except for the last one
+                oFile << products[i] << (i == products.size() - 1 ? "" : ",");
+            }
+            oFile << "\n";
+        }
+
+        // Close the file.
+        oFile.close(); 
     }
 
     void loadData() override {}

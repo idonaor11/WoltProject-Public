@@ -1,5 +1,4 @@
 #ifndef IUserStorage
-#define IUserStorage
 #include <vector>
 #include <map>
 #include "InterfaceRecommendor.h"
