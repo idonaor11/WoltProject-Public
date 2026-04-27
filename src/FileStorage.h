@@ -13,6 +13,10 @@ private:
     const std::string filePath = "data/users.txt";
 
 public:
+// Constructor that accepts a file path.
+    FileStorage(std::string path = "data/users.txt") : filePath(path) {}
+
+    
     virtual ~FileStorage() = default;
 
     void saveData() override {

@@ -23,6 +23,19 @@ TEST(FileStoragePersistence, NegativeUserNotFound) {
     EXPECT_TRUE(result.empty());
 }
 
+// Verify that invalid IDs are not loaded.
+TEST(FileStorageTest, NegativeInvalidUserID) {
+    FileStorage storage;
+    storage.addMockUser(-1, {100, 200});
+    storage.saveData();
+
+    FileStorage loader;
+    loader.loadData();
+    
+    // The loaded map should be empty
+    EXPECT_TRUE(loader.getFullDatabase().empty());
+}
+
 // BOUNDARY TEST
 // Check when the map is empty.
 TEST(FileStoragePersistence, BoundaryEmptyStorage) {
@@ -32,6 +45,66 @@ TEST(FileStoragePersistence, BoundaryEmptyStorage) {
     std::ifstream file("data/users.txt");
     EXPECT_TRUE(file.good());
     file.close();
+}
+
+
+// Check if multiple users are saved and loaded correctly.
+TEST(FileStorageTest, ConsistMultipleUsers) {
+    // Init multiple users information.
+    FileStorage save;
+    save.addMockUser(1,{2,3,4,5});
+    save.addMockUser(2,{12,13,14});
+    save.addMockUser(3,{122,133});
+    save.addMockUser(4,{2});
+    save.saveData();
+
+     // Load the exicting information.
+    FileStorage load;
+    load.loadData();
+
+    ASSERT_EQ(load.getAllUserIds().size(), 4);
+    EXPECT_EQ(load.getProductsByUserId(2).size(), 3);
+    EXPECT_EQ(load.getProductsByUserId(3).size(), 2);
+    EXPECT_EQ(load.getProductsByUserId(1).size(), 4);
+    EXPECT_EQ(load.getProductsByUserId(4).size(), 1);
+}
+
+// Check if the user's information doesn't change when we get it from the data.
+TEST(FileStorageTest, ConsistAfterRestart) {
+    // Init some user information.
+    FileStorage save;
+    save.addMockUser(1,{2,3});
+    save.saveData();
+
+    // Load the exicting information.
+    FileStorage load;
+    load.loadData();
+
+    // We cheack the consistency.
+    std::vector<int> loadad = load.getProductsByUserId(1);
+    ASSERT_EQ(loadad.size(), 2);
+    EXPECT_EQ(loadad[0], 2);
+    EXPECT_EQ(loadad[1], 3);
+}
+
+// Ensure the system doesn't crash if loadData is called without an existing file
+TEST(FileStorageTest, LoadNonExistentFile) {
+    // We  use a nonexistent path 
+    FileStorage storage("data/non_existent_file.txt");
+    
+    // Should return without crashing 
+    EXPECT_NO_THROW(storage.loadData());
+    EXPECT_TRUE(storage.getFullDatabase().empty());
+}
+
+// Empty storage
+TEST(FileStorageTest, BoundaryEmptyStorage) {
+    FileStorage storage; 
+    storage.saveData();
+    
+    FileStorage loader;
+    loader.loadData();
+    EXPECT_TRUE(loader.getFullDatabase().empty());
 }
 
 
