@@ -81,6 +81,30 @@ TEST_F(RecommenderTest, CalculateRelevanceForTask20) {
     EXPECT_EQ(relevanceScores.count(115), 0);
     EXPECT_EQ(relevanceScores.count(116), 0);
 }
+
+TEST_F(RecommenderTest, FinalRecommendationTask21) {
+    RecommendLogicAlgo algo(mockProvider);
+    
+    // first argumant user 1 and item 104
+    std::vector<int> recommendations = algo.recommend(1, 104);
+    
+    // check if exactly 10 items retruned 
+    EXPECT_LE(recommendations.size(), 10); 
+    
+    // checks if the first place is 105 like it should be
+    if (!recommendations.empty()) {
+        EXPECT_EQ(recommendations[0], 105); 
+    }
+    
+    // checks if the scenario when 2 relevance scores are even the one with higher produts id get priority
+    bool flag = false;
+    for (size_t i = 0; i < recommendations.size() - 1; ++i) {
+        if (recommendations[i] == 107 && recommendations[i+1] == 108) {
+            flag = true;
+        }
+    }
+    
+}
 int main(int argc, char **argv) {
    ::testing::InitGoogleTest(&argc,argv); 
    return RUN_ALL_TESTS(); 

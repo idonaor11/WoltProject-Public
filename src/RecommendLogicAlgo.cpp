@@ -3,7 +3,7 @@
 #include <unordered_set>
 #include "RecommendLogicAlgo.h"
 #include <gtest/gtest_prod.h>
-
+#include <algorithm>
 
 
 
@@ -74,6 +74,25 @@
     return relevanceScores;
 }
 
+    std::vector<int> RecommendLogicAlgo::calcList(const std::map<int, int>& relevenceScores) {
+        // create a vector of pairs from the map so we can iterate it 
+        std::vector<std::pair<int, int>> scorePairs(relevenceScores.begin(), relevenceScores.end()); 
+        std::vector<int> Results;
+        // using the sort function with a specific lambada which sort by scores and if even then by produt id 
+        std::sort(scorePairs.begin(), scorePairs.end(), [](const std::pair<int, int>& a, const std::pair<int, int>& b) {
+        // second stands for the relevence scores and first stands for the product id 
+        if (a.second != b.second) {
+            return a.second > b.second; 
+        }
+        return a.first < b.first; 
+    });
+    // iterate the sorted pairs list and put in the return list only the first 10 by acending order 
+    for (int i = 0; i < scorePairs.size() && i < 10; ++i) {
+        Results.push_back(scorePairs[i].first);
+    }
+
+    return Results;
+    }
 
 
 // take the simularity  &  relvency scoring and return the list of 10 items
@@ -81,5 +100,6 @@ std::vector<int> RecommendLogicAlgo::recommend(int userId, int productId) {
     // activate the methods which calcs the relvant info
     auto simScores = calcSimu(userId);
     auto releScores = calcRele(userId,productId,simScores);
-    return {};
+    auto recommandList=calcList(releScores);
+    return recommandList;
 }
