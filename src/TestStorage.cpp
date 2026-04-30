@@ -7,7 +7,7 @@
 // SANITY TEST
 TEST(storageTest, checkGetters) {
     FileStorage storage;
-    storage.addMockUser(10, {100,120});
+    storage.addUser(10, {100,120});
     storage.saveData();
     std::ifstream file("data/users.txt"); // search in data file named users.txt.
     EXPECT_TRUE(file.good()); // return true if the file is exist.
@@ -26,7 +26,7 @@ TEST(FileStoragePersistence, NegativeUserNotFound) {
 // Verify that invalid IDs are not loaded.
 TEST(FileStorageTest, NegativeInvalidUserID) {
     FileStorage storage;
-    storage.addMockUser(-1, {100, 200});
+    storage.addUser(-1, {100, 200});
     storage.saveData();
 
     FileStorage loader;
@@ -47,15 +47,31 @@ TEST(FileStoragePersistence, BoundaryEmptyStorage) {
     file.close();
 }
 
+// Check the add user when the user id already exist.
+TEST(FileStorageTest, UserIsAlreadyExist) {
+    FileStorage storage;
+    storage.addUser(1, {100, 200});
+    storage.addUser(1, {120, 20});
+    storage.saveData();
+
+    std::vector<int>prod = storage.getProductsByUserId(1);
+    // the user should have 4 products
+    EXPECT_EQ(prod.size(),4);
+    EXPECT_EQ(prod[0], 100);
+    EXPECT_EQ(prod[1], 200);
+    EXPECT_EQ(prod[2], 120);
+    EXPECT_EQ(prod[3], 20);
+}
+
 
 // Check if multiple users are saved and loaded correctly.
 TEST(FileStorageTest, ConsistMultipleUsers) {
     // Init multiple users information.
     FileStorage save;
-    save.addMockUser(1,{2,3,4,5});
-    save.addMockUser(2,{12,13,14});
-    save.addMockUser(3,{122,133});
-    save.addMockUser(4,{2});
+    save.addUser(1,{2,3,4,5});
+    save.addUser(2,{12,13,14});
+    save.addUser(3,{122,133});
+    save.addUser(4,{2});
     save.saveData();
 
      // Load the exicting information.
@@ -73,7 +89,7 @@ TEST(FileStorageTest, ConsistMultipleUsers) {
 TEST(FileStorageTest, ConsistAfterRestart) {
     // Init some user information.
     FileStorage save;
-    save.addMockUser(1,{2,3});
+    save.addUser(1,{2,3});
     save.saveData();
 
     // Load the exicting information.
