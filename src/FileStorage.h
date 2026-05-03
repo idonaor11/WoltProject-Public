@@ -16,7 +16,10 @@ private:
 
 public:
 // Constructor that accepts a file path.
-    FileStorage(std::string path = "data/users.txt") : filePath(path) {}
+    FileStorage(std::string path = "data/users.txt") : filePath(path) {
+        // auto loading when the object create.
+        loadData();
+    }
 
 
     virtual ~FileStorage() = default;
