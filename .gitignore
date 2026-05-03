@@ -1,0 +1,18 @@
+# CMake build directory
+build/
+
+# Compiled Binaries
+run_tests
+test_suite
+*.o
+*.a
+*.so
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp
+
+# OS generated files
+.DS_Store
+Thumbs.db
