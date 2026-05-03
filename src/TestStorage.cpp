@@ -8,7 +8,6 @@
 TEST(storageTest, checkGetters) {
     FileStorage storage;
     storage.addUser(10, {100,120});
-    storage.saveData();
     std::ifstream file("data/users.txt"); // search in data file named users.txt.
     EXPECT_TRUE(file.good()); // return true if the file is exist.
     file.close();
@@ -27,7 +26,6 @@ TEST(FileStoragePersistence, NegativeUserNotFound) {
 TEST(FileStorageTest, NegativeInvalidUserID) {
     FileStorage storage;
     storage.addUser(-1, {100, 200});
-    storage.saveData();
 
     FileStorage loader;
     loader.loadData();
@@ -52,7 +50,6 @@ TEST(FileStorageTest, UserIsAlreadyExist) {
     FileStorage storage;
     storage.addUser(1, {100, 200});
     storage.addUser(1, {120, 20});
-    storage.saveData();
 
     std::vector<int>prod = storage.getProductsByUserId(1);
     // the user should have 4 products
@@ -72,7 +69,7 @@ TEST(FileStorageTest, ConsistMultipleUsers) {
     save.addUser(2,{12,13,14});
     save.addUser(3,{122,133});
     save.addUser(4,{2});
-    save.saveData();
+
 
      // Load the exicting information.
     FileStorage load;
@@ -90,7 +87,6 @@ TEST(FileStorageTest, ConsistAfterRestart) {
     // Init some user information.
     FileStorage save;
     save.addUser(1,{2,3});
-    save.saveData();
 
     // Load the exicting information.
     FileStorage load;
@@ -114,13 +110,26 @@ TEST(FileStorageTest, LoadNonExistentFile) {
 }
 
 // Empty storage
-TEST(FileStorageTest, BoundaryEmptyStorage) {
+TEST(FileStorageTest, ReloadEmptyStorage) {
     FileStorage storage; 
     storage.saveData();
     
     FileStorage loader;
     loader.loadData();
     EXPECT_TRUE(loader.getFullDatabase().empty());
+}
+
+// To avoid doubles in storage.
+TEST(FileStorageTest, NoDuplicateProducts) {
+    FileStorage storage;
+    storage.addUser(1, {100, 200});
+    // add to the same user same product.
+    storage.addUser(1, {100, 300});
+
+    std::vector<int> prod = storage.getProductsByUserId(1);
+    
+    // 100 should be only one time in the product list.
+    EXPECT_EQ(prod.size(), 3);
 }
 
 

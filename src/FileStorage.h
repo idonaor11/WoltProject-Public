@@ -6,15 +6,20 @@
 #include <vector>
 #include <string>
 #include <fstream>
+#include <sstream>  
+#include <algorithm>
 
 class FileStorage : public IUserStorage {
 private:
     std::map<int, std::vector<int>> userData;
-    const std::string filePath = "data/users.txt";
+    const std::string filePath;
 
 public:
 // Constructor that accepts a file path.
-    FileStorage(std::string path = "data/users.txt") : filePath(path) {}
+    FileStorage(std::string path = "data/users.txt") : filePath(path) {
+        // auto loading when the object create.
+        loadData();
+    }
 
 
     virtual ~FileStorage() = default;
@@ -30,18 +35,16 @@ public:
         }
         // Go through the map and save each valid.
         for (const auto& [userId, products] : userData) {
-            
-            // Skip invalid user IDs, or empty product lists.
-            if (userId <= 0 || products.empty()) {
-                continue; // Skip this entry and move to the next one
-            }
 
             // Write userId followed by its products
             oFile << userId << ":";
-            for (size_t i = 0; i < products.size(); ++i) {
-                // Add a comma between products, except for the last one
-                oFile << products[i] << (i == products.size() - 1 ? "" : ",");
+          for (size_t i = 0; i < products.size(); ++i) {
+             oFile << products[i];
+             // Add a comma between products, except for the last one
+             if (i < products.size() - 1) {
+                oFile << ",";
             }
+        }  
             oFile << "\n";
         }
         // Close the file.
@@ -62,7 +65,7 @@ public:
 
         std::string line;
         while(std::getline(inputFile, line)) {
-            // skip empty lines
+            // skip empty line to avoid crash.  
             if(line.empty()){
                 continue;
             }
@@ -94,13 +97,22 @@ public:
 
     
     void addUser(int id, std::vector<int> prods) {
-        // Cheack if the user alreadt exist
-        if (userData.count(id)) {
-            userData[id].insert(userData[id].end(), prods.begin(), prods.end());
-        } 
-        else {
-        userData[id] = prods;
+
+         // Skip invalid user IDs, or empty product lists.
+        if (id <= 0 || prods.empty()) {
+            return;
         }
+        //  Get the products.
+        auto& userProd = userData[id];
+        // Go over the new products and check if already exist.
+        for (int product : prods) {
+
+            // If isn't exist insert into the product list.
+            if (std::count(userProd.begin(), userProd.end(), product) == 0) {
+                userProd.push_back(product);
+            }
+        }
+        saveData();
     }
 
     // Get user's prodact by ID.
