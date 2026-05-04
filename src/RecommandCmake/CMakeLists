@@ -1,4 +1,4 @@
 add_library(RecommandLib STATIC 
-    ../RecommendLogicAlgo.cpp
+    RecommendLogicAlgo.cpp
 )
 target_include_directories(RecommandLib PUBLIC ..)
