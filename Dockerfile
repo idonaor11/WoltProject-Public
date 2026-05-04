@@ -16,4 +16,4 @@ WORKDIR /usr/src/myapp/build
 RUN cmake .. && make
 
 # Run the tests when the container starts up
-CMD ["./runTests"]
+CMD ["./build/wolt_app"]

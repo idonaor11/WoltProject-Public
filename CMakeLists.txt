@@ -13,10 +13,12 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 # Add team subdirectories
-add_subdirectory(src/CLI_Andy)
+
+add_subdirectory(src/RecommandCmake)
 
 add_subdirectory(src/storage)
-add_subdirectory(src/RecommandCmake)
+
+add_subdirectory(src/CLI_Andy)
 
 # Create main application executable
 add_executable(wolt_app src/main.cpp)
