@@ -4,8 +4,8 @@
 #include <string>
 #include <memory>
 #include "Command.h"
-#include "../FileStorage.h"
-#include "../InterfaceRecommendor.h"
+#include "../storage/FileStorage.h"
+#include "../RecommandCmake/InterfaceRecommendor.h"
 
 class CommandParser {
 public:
