@@ -3,9 +3,14 @@
 #include <string>
 #include "CommandParser.h"
 #include "Command.h"
+#include "FileStorage.h"
+#include "RecommendLogicAlgo.h"
 
 int main() {
-    CommandParser parser;
+    FileStorage storage("data/users.txt");
+    RecommendLogicAlgo engine(storage);
+    CommandParser parser(storage, engine);
+    
     std::string input;
 
     // Infinite loop reading lines from standard input

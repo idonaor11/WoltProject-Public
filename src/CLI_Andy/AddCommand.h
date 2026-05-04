@@ -4,6 +4,7 @@
 #include "Command.h"
 #include <vector>
 #include <string>
+#include "../FileStorage.h" // Assuming Storage is defined in this header
 
 /**
  * PW-13: Concrete command for adding product views.
@@ -12,7 +13,7 @@
 class AddCommand : public Command {
 public:
     // Constructor receiving the extracted data
-    AddCommand(int userId, std::vector<int> productIds);
+    AddCommand(int userId, std::vector<int> productIds, FileStorage& storage);
 
     // Returns "add" for identification purposes
     std::string getName() const override;
@@ -23,6 +24,7 @@ public:
 private:
     int _userId;
     std::vector<int> _productIds;
+    FileStorage& _storage;
 };
 
 #endif

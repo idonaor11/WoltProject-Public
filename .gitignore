@@ -1,7 +1,7 @@
 # CMake build directory
 build/
-
-# Compiled Binaries
+.ToDo
+.devcontainer/
 run_tests
 test_suite
 *.o

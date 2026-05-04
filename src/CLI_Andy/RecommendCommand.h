@@ -3,12 +3,13 @@
 
 #include "Command.h"
 #include <string>
+#include "../InterfaceRecommendor.h"
 
 /* Command to handle product recommendations for a specific user */
 class RecommendCommand : public Command {
 public:
     /* Initializes command with target user and product IDs */
-    RecommendCommand(int userId, int productId);
+    RecommendCommand(int userId, int productId, InterfaceRecommender& engine);
 
     /* Returns the command identifier string */
     std::string getName() const override;
@@ -19,6 +20,7 @@ public:
 private:
     int _userId;
     int _productId;
+    InterfaceRecommender& _engine;
 };
 
 #endif

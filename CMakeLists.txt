@@ -15,9 +15,8 @@ FetchContent_MakeAvailable(googletest)
 # Add team subdirectories
 add_subdirectory(src/CLI_Andy)
 
-# Future subdirectories for team members:
-# add_subdirectory(src/Data_Ido)
-# add_subdirectory(src/Engine_Ilay)
+add_subdirectory(src/storage)
+add_subdirectory(src/RecommandCmake)
 
 # Create main application executable
 add_executable(wolt_app src/main.cpp)

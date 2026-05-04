@@ -4,11 +4,17 @@
 #include <string>
 #include <memory>
 #include "Command.h"
+#include "../FileStorage.h"
+#include "../InterfaceRecommendor.h"
 
-// The Parser we are testing (PW-13)
 class CommandParser {
 public:
-    std::unique_ptr<Command> parse(const std::string& input);
+   CommandParser(FileStorage& storage, InterfaceRecommender& engine) : _storage(storage), _engine(engine) {}
+   std::unique_ptr<Command> parse(const std::string& input);
+
+private:
+    FileStorage& _storage;
+    InterfaceRecommender& _engine;
 };
 
 #endif
