@@ -4,7 +4,7 @@
 #include "Command.h"
 #include <vector>
 #include <string>
-#include "../FileStorage.h" // Assuming Storage is defined in this header
+#include "../storage/FileStorage.h" // Assuming Storage is defined in this header
 
 /**
  * PW-13: Concrete command for adding product views.
