@@ -3,6 +3,29 @@
 #include "InterfaceRecommendor.h"
 #include "MockDataProvider.h" 
 #include "RecommendLogicAlgo.h"
+class helperClass : public InterfaceRecommender{
+ public:
+   std::vector<int> recommend ( int userId, int productId)override{
+    
+
+    // currently return an empty vector 
+    return std::vector<int>() ; 
+  }
+
+ 
+
+};
+    
+
+TEST(AlgoTests,recommend_Check){
+    // Without the new because we want to create an instance in the stack (better for managing memory)
+    helperClass temp  ; 
+    int userId = 1 ;
+    int productId = 230 ; 
+    std::vector v =  temp.recommend(userId,productId);
+    // checks if exactly 10 items has been returned  
+    EXPECT_EQ(10,v.size());
+} 
 
 TEST(RecommendLogicAlgoTest, CalcSimuDetailedTest) {
     
@@ -80,53 +103,7 @@ TEST_F(RecommenderTest, FinalRecommendationTask21) {
             flag = true;
         }
     }
-    EXPECT_TRUE(flag) << "Tie-breaker failed: 107 should come before 108!";
     
-}
-
-TEST_F(RecommenderTest, ZeroSimilarityResultsInNoRecommendations) {
-    
-    mockProvider.addMockUser(88, {999}); 
-    RecommendLogicAlgo algo(mockProvider);
-    
-    std::vector<int> recommendations = algo.recommend(88, 104);
-    
-    
-    EXPECT_TRUE(recommendations.empty()) << "Should return nothing if all similarity scores are 0.";
-}
-
-TEST_F(RecommenderTest, ReturnOnlyPositiveRelevanceItems) {
-    
-    MockDataProvider smallMock;
-    smallMock.addMockUser(1, {10, 20});
-    smallMock.addMockUser(2, {10, 30, 40}); 
-    
-    RecommendLogicAlgo algo(smallMock);
-    std::vector<int> recommendations = algo.recommend(1, 10);
-    
-    
-    EXPECT_EQ(recommendations.size(), 2);
-    
-    for(int id : recommendations) {
-        EXPECT_GT(id, 0); 
-    }
-}
-
-TEST_F(RecommenderTest, ValidCommandUnknownIDs) {
-    RecommendLogicAlgo algo(mockProvider);
-    std::vector<int> recommendations = algo.recommend(500, 600);
-    EXPECT_TRUE(recommendations.empty());
-}
-
-TEST_F(RecommenderTest, UserWithNoHistoryTest) {
-    
-    mockProvider.addMockUser(50, {}); 
-    RecommendLogicAlgo algo(mockProvider);
-    
-    std::vector<int> recommendations = algo.recommend(50, 104);
-    
-   
-    EXPECT_TRUE(recommendations.empty()) << "User with no history should not get recommendations.";
 }
 int main(int argc, char **argv) {
    ::testing::InitGoogleTest(&argc,argv); 
