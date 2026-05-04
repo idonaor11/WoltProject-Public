@@ -4,8 +4,8 @@
 #include "HelpCommand.h"
 #include <sstream>
 #include <vector>
-#include "../FileStorage.h"
-#include "../InterfaceRecommendor.h"
+#include "../storage/FileStorage.h"
+#include "../RecommandCmake/InterfaceRecommendor.h"
 
 /**
  * PW-13: Implementation of the parse method.
