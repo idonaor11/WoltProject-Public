@@ -5,7 +5,9 @@
 #include "Command.h"
 
 int main() {
-    CommandParser parser;
+    FileStorage storage("data/users.txt");
+    CommandParser parser(storage);
+    
     std::string input;
 
     // Infinite loop reading lines from standard input

@@ -4,6 +4,7 @@
 #include "HelpCommand.h"
 #include <sstream>
 #include <vector>
+#include "../FileStorage.h"
 
 /**
  * PW-13: Implementation of the parse method.
@@ -49,7 +50,7 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
             return nullptr;
         }
 
-        return std::make_unique<AddCommand>(userId, productIds);
+        return std::make_unique<AddCommand>(userId, productIds, _storage);
     }
 
     // Handle recommend command

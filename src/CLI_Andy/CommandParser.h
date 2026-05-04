@@ -4,11 +4,15 @@
 #include <string>
 #include <memory>
 #include "Command.h"
+#include "../FileStorage.h"
 
-// The Parser we are testing (PW-13)
 class CommandParser {
 public:
+    CommandParser(FileStorage& storage) : _storage(storage) {}
     std::unique_ptr<Command> parse(const std::string& input);
+
+private:
+    FileStorage& _storage;
 };
 
 #endif
