@@ -1,6 +1,7 @@
 #include "CommandParser.h"
 #include "AddCommand.h"
 #include "RecommendCommand.h"
+#include "HelpCommand.h"
 #include <sstream>
 #include <vector>
 

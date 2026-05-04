@@ -5,13 +5,6 @@
 #include <memory>
 #include "Command.h"
 
-// Stub for HelpCommand
-class HelpCommand : public Command {
-public:
-    std::string getName() const override { return "help"; }
-    void execute() override {}
-};
-
 // The Parser we are testing (PW-13)
 class CommandParser {
 public:
