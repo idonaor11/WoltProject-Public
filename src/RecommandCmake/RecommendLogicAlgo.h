@@ -8,6 +8,7 @@ class RecommendLogicAlgo : public InterfaceRecommender {
 private:
     const InterfaceDataProvider& dataProvider; 
 public:
+    std::map<int, int> calcSimu(int mainUser);
     RecommendLogicAlgo(const InterfaceDataProvider& provider);
     std::vector<int> recommend(int userId, int productId) override;
     std::map<int, int> calcSimu(int mainUser);
