@@ -3,10 +3,13 @@
 #include <string>
 #include "CommandParser.h"
 #include "Command.h"
+#include "FileStorage.h"
+#include "RecommendLogicAlgo.h"
 
 int main() {
     FileStorage storage("data/users.txt");
-    CommandParser parser(storage);
+    RecommendLogicAlgo engine(storage);
+    CommandParser parser(storage, engine);
     
     std::string input;
 

@@ -1,6 +1,7 @@
 #ifndef INTERFACE_RECOMMENDER
 #define INTERFACE_RECOMMENDER
 #include <vector>
+#include <map>
 class InterfaceRecommender {
 public : 
 
