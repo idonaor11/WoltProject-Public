@@ -3,7 +3,7 @@
 
 #include "Command.h"
 #include <string>
-#include "../RecommandCmake/InterfaceRecommendor.h"
+#include "RecommandCmake/InterfaceRecommender.h"
 
 /* Command to handle product recommendations for a specific user */
 class RecommendCommand : public Command {

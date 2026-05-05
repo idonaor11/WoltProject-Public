@@ -1,10 +1,10 @@
 
 #include <iostream>
 #include <string>
-#include "CommandParser.h"
-#include "Command.h"
-#include "FileStorage.h"
-#include "RecommendLogicAlgo.h"
+#include "CLI_Andy/CommandParser.h"  
+#include "CLI_Andy/Command.h"        
+#include "storage/FileStorage.h"      
+#include "RecommandCmake/RecommendLogicAlgo.h" 
 
 int main() {
     FileStorage storage("data/users.txt");

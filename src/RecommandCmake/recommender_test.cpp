@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 #include <vector>
-#include "InterfaceRecommendor.h"
+#include "InterfaceRecommender.h"
 #include "MockDataProvider.h" 
 #include "RecommendLogicAlgo.h"
 

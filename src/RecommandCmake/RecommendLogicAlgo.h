@@ -1,6 +1,6 @@
 #ifndef RECOMMEND_LOGIC_ALGO_H
 #define RECOMMEND_LOGIC_ALGO_H
-#include "InterfaceRecommendor.h"
+#include "InterfaceRecommender.h"
 #include <map>
 //#include <gtest/gtest_prod.h>
 
