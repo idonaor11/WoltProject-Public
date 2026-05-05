@@ -1,7 +1,6 @@
 services:
-  app:
+  wolt-app:
     build: .
-    image: wolt_app
     volumes:
       - ./data:/usr/src/myapp/data
     stdin_open: true 
