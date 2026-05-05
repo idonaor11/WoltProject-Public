@@ -1,18 +1,13 @@
-# CMake build directory
+# CMake and build directories
 build/
-.ToDo
-.devcontainer/
-run_tests
+build_local/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+CTestTestfile.cmake
+
+# Executables
+wolt_app
+runTests
 test_suite
-*.o
-*.a
-*.so
-
-# IDEs and Editors
-.vscode/
-.idea/
-*.swp
-
-# OS generated files
-.DS_Store
-Thumbs.db
