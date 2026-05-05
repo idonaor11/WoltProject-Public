@@ -1,85 +1,78 @@
 #include <gtest/gtest.h>
-#include "CommandParser.h"
-#include "AddCommand.h"
+#include "CLI_Andy/CommandParser.h"
+#include "storage/FileStorage.h"
+#include "RecommandCmake/InterfaceRecommender.h"
 
-TEST(CommandParserTest, ParsesHelpCommand) {
-    CommandParser parser;
+
+class MockRecommender : public InterfaceRecommender {
+public:
+    std::vector<int> recommend(int userId, int productId) override {
+        return {101, 102}; // מחזיר נתונים פיקטיביים לטסט
+    }
+};
+
+
+class CommandParserTest : public ::testing::Test {
+protected:
+    FileStorage storage{"test_users.txt"}; 
+    MockRecommender mockEngine;
+    CommandParser parser{storage, mockEngine}; 
+};
+
+
+TEST_F(CommandParserTest, ParsesHelpCommand) {
     auto cmd = parser.parse("help");
     
     ASSERT_NE(cmd, nullptr); 
     EXPECT_EQ(cmd->getName(), "help");
 }
 
-TEST(CommandParserTest, IgnoresInvalidInput) {
-    CommandParser parser;
+TEST_F(CommandParserTest, IgnoresInvalidInput) {
     auto cmd = parser.parse("invalid_command_foo");
-    
-    EXPECT_EQ(cmd, nullptr); // Requirement: Silent ignore 
+    EXPECT_EQ(cmd, nullptr); 
 }
 
-// --- New Tests for ADD Command (RED Phase) ---
+// --- Tests for ADD Command ---
 
-// Success test: one user and 3 products
-TEST(CommandParserTest, ParsesAddCommandSuccess) {
-    CommandParser parser;
+TEST_F(CommandParserTest, ParsesAddCommandSuccess) {
     auto cmd = parser.parse("add 1 101 102 103");
-    
     ASSERT_NE(cmd, nullptr);
     EXPECT_EQ(cmd->getName(), "add");
 }
 
-// Requirement check: handling multiple spaces
-TEST(CommandParserTest, HandlesMultipleSpacesInAdd) {
-    CommandParser parser;
+TEST_F(CommandParserTest, HandlesMultipleSpacesInAdd) {
     auto cmd = parser.parse("add    2      201   202");
-    
     ASSERT_NE(cmd, nullptr);
     EXPECT_EQ(cmd->getName(), "add");
 }
 
-// Requirement check: add command must have at least one product
-TEST(CommandParserTest, ReturnsNullForAddWithoutProducts) {
-    CommandParser parser;
+TEST_F(CommandParserTest, ReturnsNullForAddWithoutProducts) {
     auto cmd = parser.parse("add 1"); 
-    
     EXPECT_EQ(cmd, nullptr);
 }
 
-// Requirement check: only actual space characters, no tabs
-TEST(CommandParserTest, ReturnsNullForTabsInInput) {
-    CommandParser parser;
+TEST_F(CommandParserTest, ReturnsNullForTabsInInput) {
     auto cmd = parser.parse("add\t1\t101");
-    
     EXPECT_EQ(cmd, nullptr);
 }
 
-// Edge case check: non-numeric input in product ID
-TEST(CommandParserTest, ReturnsNullForNonNumericProduct) {
-    CommandParser parser;
+TEST_F(CommandParserTest, ReturnsNullForNonNumericProduct) {
     auto cmd = parser.parse("add 1 101 abc");
-    
     EXPECT_EQ(cmd, nullptr);
 }
 
-// --- New Tests for RECOMMEND Command (RED Phase) ---
+// --- Tests for RECOMMEND Command ---
 
-TEST(CommandParserTest, ParsesRecommendCommandSuccess) {
-    /* Test valid command parsing with correct arguments */
-    CommandParser parser;
+TEST_F(CommandParserTest, ParsesRecommendCommandSuccess) {
     auto cmd = parser.parse("recommend 1 104");
-    
     ASSERT_NE(cmd, nullptr);
     EXPECT_EQ(cmd->getName(), "recommend");
 }
 
-TEST(CommandParserTest, ReturnsNullForRecommendMissingArgs) {
-    /* Ensure parser fails when an argument is missing */
-    CommandParser parser;
+TEST_F(CommandParserTest, ReturnsNullForRecommendMissingArgs) {
     EXPECT_EQ(parser.parse("recommend 1"), nullptr);
 }
 
-TEST(CommandParserTest, ReturnsNullForRecommendExtraArgs) {
-    /* Ensure parser fails when extra arguments are provided */
-    CommandParser parser;
+TEST_F(CommandParserTest, ReturnsNullForRecommendExtraArgs) {
     EXPECT_EQ(parser.parse("recommend 1 104 999"), nullptr);
 }

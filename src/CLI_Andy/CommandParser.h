@@ -5,7 +5,7 @@
 #include <memory>
 #include "Command.h"
 #include "../storage/FileStorage.h"
-#include "../RecommandCmake/InterfaceRecommendor.h"
+#include "RecommandCmake/InterfaceRecommender.h"
 
 class CommandParser {
 public:

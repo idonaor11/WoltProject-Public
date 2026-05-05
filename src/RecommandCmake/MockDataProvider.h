@@ -1,6 +1,6 @@
 #include <map>
 #include <vector>
-#include "InterfaceRecommendor.h"
+#include "InterfaceRecommender.h"
 
 class MockDataProvider : public InterfaceDataProvider {
     // class that helps checking if the recmommend logic is fine 

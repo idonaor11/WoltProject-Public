@@ -1,8 +1,7 @@
 #ifndef IUserStorage
 #include <vector>
 #include <map>
-#include "InterfaceRecommendor.h"
-
+#include "RecommandCmake/InterfaceRecommender.h"
 class IUserStorage : public InterfaceDataProvider {
    public:
     // Destructor 

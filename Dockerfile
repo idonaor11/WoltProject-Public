@@ -1,19 +1,19 @@
-# Use the official GCC image
 FROM gcc:latest
 
-# Install CMake (mandatory for project compilation)
+
 RUN apt-get update && apt-get install -y cmake
 
-# Copy the entire project into the container
-COPY . /usr/src/myapp
 
-# Set the working directory
+COPY . /usr/src/myapp
 WORKDIR /usr/src/myapp
 
-# Create build directory and perform compilation
-RUN mkdir build
-WORKDIR /usr/src/myapp/build
-RUN cmake .. && make
 
-# Run the tests when the container starts up
-CMD ["./runTests"]
+RUN mkdir -p build && \
+    cd build && \
+    cmake -DCMAKE_POLICY_DEFAULT_CMP0135=NEW .. && \
+    make
+
+
+WORKDIR /usr/src/myapp
+
+CMD ["./build/wolt_app"]
