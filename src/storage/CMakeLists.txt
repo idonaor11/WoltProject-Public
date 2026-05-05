@@ -11,6 +11,8 @@ add_executable(storage_tests TestStorage.cpp)
 # Connectivity: Link the test executable with our library and the GTest framework
 target_link_libraries(storage_tests PRIVATE 
     StorageLib 
-    GTest::GTest 
-    GTest::Main
+    gtest        
+    gtest_main  
 )
+
+target_link_libraries(StorageLib INTERFACE RecommandLib)

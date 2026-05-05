@@ -7,3 +7,4 @@ add_library(CLILib
 )
 
 target_include_directories(CLILib PUBLIC .)
+target_link_libraries(CLILib PUBLIC StorageLib)

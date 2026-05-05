@@ -5,6 +5,7 @@ add_library(RecommandLib STATIC
 
 target_include_directories(RecommandLib PUBLIC .)
 
+target_link_libraries(RecommandLib PRIVATE gtest)
 
 add_executable(recommender_unit_test recommender_test.cpp)
 
