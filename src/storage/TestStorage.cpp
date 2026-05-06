@@ -6,9 +6,10 @@
 
 // SANITY TEST
 TEST(storageTest, checkGetters) {
-    FileStorage storage;
+    std::string path = "data/test_getters.txt";
+    FileStorage storage(path);
     storage.addUser(10, {100,120});
-    std::ifstream file("data/users.txt"); // search in data file named users.txt.
+    std::ifstream file(path); // search in data file named users.txt.
     EXPECT_TRUE(file.good()); // return true if the file is exist.
     file.close();
 }
@@ -16,7 +17,9 @@ TEST(storageTest, checkGetters) {
 // NEGATIVE TEST - cheack how the system handles with invalid state,
 //  such as search as searching for a user that doesn't exist.
 TEST(FileStoragePersistence, NegativeUserNotFound) {
-    FileStorage storage;
+    // we use another path to avoid conflict with the other test.
+    std::string path = "data/test_negative_user_not_found.txt";
+    FileStorage storage(path);
     // Should return an empty vector instead of crashing.
     std::vector<int> result = storage.getProductsByUserId(9999999); 
     EXPECT_TRUE(result.empty());
@@ -24,10 +27,12 @@ TEST(FileStoragePersistence, NegativeUserNotFound) {
 
 // Verify that invalid IDs are not loaded.
 TEST(FileStorageTest, NegativeInvalidUserID) {
-    FileStorage storage;
+    // we use another path to avoid conflict with the other test.
+    std::string path = "data/test_negative_invalid_user_id.txt";
+    FileStorage storage(path);
     storage.addUser(-1, {100, 200});
 
-    FileStorage loader;
+    FileStorage loader(path);
     loader.loadData();
     
     // The loaded map should be empty
@@ -37,17 +42,21 @@ TEST(FileStorageTest, NegativeInvalidUserID) {
 // BOUNDARY TEST
 // Check when the map is empty.
 TEST(FileStoragePersistence, BoundaryEmptyStorage) {
-    FileStorage storage; 
+    // we use another path to avoid conflict with the other test.
+    std::string path = "data/test_boundary.txt";
+    FileStorage storage(path);
     // save empty map
     storage.saveData();
-    std::ifstream file("data/users.txt");
+    std::ifstream file(path);
     EXPECT_TRUE(file.good());
     file.close();
 }
 
 // Check the add user when the user id already exist.
 TEST(FileStorageTest, UserIsAlreadyExist) {
-    FileStorage storage;
+    // we use another path to avoid conflict with the other test.
+    std::string path = "data/test_user_already_exist.txt";
+    FileStorage storage(path);
     storage.addUser(1, {100, 200});
     storage.addUser(1, {120, 20});
 
@@ -63,8 +72,9 @@ TEST(FileStorageTest, UserIsAlreadyExist) {
 
 // Check if multiple users are saved and loaded correctly.
 TEST(FileStorageTest, ConsistMultipleUsers) {
+    std::string savePath = "data/test_consist_multiple_users.txt";
+    FileStorage save(savePath);
     // Init multiple users information.
-    FileStorage save;
     save.addUser(1,{2,3,4,5});
     save.addUser(2,{12,13,14});
     save.addUser(3,{122,133});
@@ -72,7 +82,7 @@ TEST(FileStorageTest, ConsistMultipleUsers) {
 
 
      // Load the exicting information.
-    FileStorage load;
+    FileStorage load(savePath);
     load.loadData();
 
     ASSERT_EQ(load.getAllUserIds().size(), 4);
@@ -84,12 +94,13 @@ TEST(FileStorageTest, ConsistMultipleUsers) {
 
 // Check if the user's information doesn't change when we get it from the data.
 TEST(FileStorageTest, ConsistAfterRestart) {
+    std::string savePath = "data/test_consist_after_restart.txt";
     // Init some user information.
-    FileStorage save;
+    FileStorage save(savePath);
     save.addUser(1,{2,3});
 
     // Load the exicting information.
-    FileStorage load;
+    FileStorage load(savePath);
     load.loadData();
 
     // We cheack the consistency.
@@ -111,17 +122,19 @@ TEST(FileStorageTest, LoadNonExistentFile) {
 
 // Empty storage
 TEST(FileStorageTest, ReloadEmptyStorage) {
-    FileStorage storage; 
+    std::string path = "data/test_empty_storage.txt";
+    FileStorage storage(path); 
     storage.saveData();
     
-    FileStorage loader;
+    FileStorage loader(path);
     loader.loadData();
     EXPECT_TRUE(loader.getFullDatabase().empty());
 }
 
 // To avoid doubles in storage.
 TEST(FileStorageTest, NoDuplicateProducts) {
-    FileStorage storage;
+    std::string path = "data/test_no_duplicate_products.txt";
+    FileStorage storage(path);
     storage.addUser(1, {100, 200});
     // add to the same user same product.
     storage.addUser(1, {100, 300});
@@ -131,11 +144,3 @@ TEST(FileStorageTest, NoDuplicateProducts) {
     // 100 should be only one time in the product list.
     EXPECT_EQ(prod.size(), 3);
 }
-
-
-#ifndef RUNNING_ALL_TESTS
-int main(int argc, char **argv) {
-    ::testing::InitGoogleTest(&argc, argv); 
-    return RUN_ALL_TESTS();
-}
-#endif

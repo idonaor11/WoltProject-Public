@@ -7,7 +7,7 @@
 class MockRecommender : public InterfaceRecommender {
 public:
     std::vector<int> recommend(int userId, int productId) override {
-        return {101, 102}; // מחזיר נתונים פיקטיביים לטסט
+        return {101, 102}; 
     }
 };
 

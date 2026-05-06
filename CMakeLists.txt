@@ -31,6 +31,7 @@ target_include_directories(wolt_app PUBLIC src)
 add_executable(runTests 
     tests/parser_test.cpp 
     src/RecommandCmake/recommender_test.cpp
+    src/storage/TestStorage.cpp
 )
 
 target_link_libraries(runTests 
