@@ -22,3 +22,9 @@ This system is a Command Line Interface (CLI) application written in C++ that se
    docker run -it wolt-app
 3. **Run the Application:**
    docker run --rm wolt-app ./build/runTests
+
+
+![Build](Images/image.png)
+![Run](Images/image1.png)
+![Test](Images/image5.png) , ![](Images/image6.png)
+![Help&Add&Recommend](Images/image2.png) . ![](Images/image4.png)
