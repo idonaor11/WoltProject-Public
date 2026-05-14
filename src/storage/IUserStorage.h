@@ -28,3 +28,4 @@ class IUserStorage : public InterfaceDataProvider {
     // Deletes the user data from storage.
     virtual void deleteData() = 0;
 };
+#endif
