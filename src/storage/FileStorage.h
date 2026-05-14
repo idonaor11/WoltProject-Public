@@ -1,4 +1,4 @@
-#endif#ifndef FILE_STORAGE_H
+#ifndef FILE_STORAGE_H
 #define FILE_STORAGE_H
 
 #include "IUserStorage.h"

@@ -55,7 +55,7 @@ TEST(FileStoragePersistence, BoundaryEmptyStorage) {
 // Check the add user when the user id already exist.
 TEST(FileStorageTest, UserIsAlreadyExist) {
     // we use another path to avoid conflict with the other test.
-    std::string path = "data/test_user_already_exist.txt";
+    std::string path = "data/test_user_already1_exist.txt";
     FileStorage storage(path);
     EXPECT_TRUE(storage.addUser(1, {100, 200}));
     // acording to POST protocol should return false if the user id already exist.
