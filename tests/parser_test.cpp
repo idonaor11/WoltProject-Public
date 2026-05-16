@@ -2,6 +2,7 @@
 #include "CLI_Andy/CommandParser.h"
 #include "storage/FileStorage.h"
 #include "RecommandCmake/InterfaceRecommender.h"
+#include "CLI_Andy/AndyCLI.h"
 
 
 class MockRecommender : public InterfaceRecommender {
@@ -83,4 +84,29 @@ TEST_F(CommandParserTest, ReturnsNullForRecommendExtraArgs) {
     auto cmd = parser.parse("recommend 1 104 999");
     ASSERT_NE(cmd, nullptr);
     EXPECT_EQ(cmd->getName(), "status_response");
+}
+
+// --- Tests for AndyCLI Bridge and Output Capture (PW-103) ---
+
+// טסט 1: בדיקה שמקרה של שגיאה (400) נלכד בצינור ומוחזר כסטרינג עם ירידת שורה
+TEST_F(CommandParserTest, AndyCliCapturesBadRequestOutput) {
+    AndyCLI andyCli(parser);
+    
+    std::string response = andyCli.processRawCommand("invalid_command_foo");
+    
+    // מוודאים שמנגנון הלכידה החזיר את המחרוזת המדויקת מה-Buffer
+    EXPECT_EQ(response, "400 Bad Request\n");
+}
+
+// טסט 2: בדיקה שפקודה תקינה שמדפיסה ל-cout (כמו recommend) נלכדת במלואה ומחזירה סטרינג
+TEST_F(CommandParserTest, AndyCliCapturesValidCommandOutput) {
+    AndyCLI andyCli(parser);
+    
+    // ה-MockRecommender מוגדר להחזיר {101, 102}
+    // מתודת ה-execute של RecommendCommand מדפיסה אותם עם רווחים וירידת שורה בסוף
+    std::string response = andyCli.processRawCommand("recommend 1 104");
+    
+    // מוודאים שכל מה שהודפס ל-cout נלכד בהצלחה והפך למחרוזת החזר רשת
+    EXPECT_EQ(response, "101 102\n");
+    //EXPECT_EQ(response, "500\n");
 }
