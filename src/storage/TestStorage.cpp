@@ -57,6 +57,8 @@ TEST(FileStorageTest, UserIsAlreadyExist) {
     // we use another path to avoid conflict with the other test.
     std::string path = "data/test_user_already1_exist.txt";
     FileStorage storage(path);
+    // make sure that the path is empty before the test.
+    storage.deleteData();
     EXPECT_TRUE(storage.addUser(1, {100, 200}));
     // acording to POST protocol should return false if the user id already exist.
     EXPECT_FALSE(storage.addUser(1, {120, 20}));
