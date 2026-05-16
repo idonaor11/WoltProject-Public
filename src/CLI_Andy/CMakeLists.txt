@@ -4,6 +4,8 @@ add_library(CLILib
     HelpCommand.cpp
     RecommendCommand.cpp
     AddCommand.cpp
+    AndyCLI.cpp
+    StatusResponseCommand.cpp
 )
 
 target_include_directories(CLILib PUBLIC .)
