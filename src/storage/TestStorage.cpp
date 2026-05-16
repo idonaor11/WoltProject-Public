@@ -55,18 +55,15 @@ TEST(FileStoragePersistence, BoundaryEmptyStorage) {
 // Check the add user when the user id already exist.
 TEST(FileStorageTest, UserIsAlreadyExist) {
     // we use another path to avoid conflict with the other test.
-    std::string path = "data/test_user_already_exist.txt";
+    std::string path = "data/test_user_already1_exist.txt";
     FileStorage storage(path);
-    storage.addUser(1, {100, 200});
-    storage.addUser(1, {120, 20});
+    EXPECT_TRUE(storage.addUser(1, {100, 200}));
+    // acording to POST protocol should return false if the user id already exist.
+    EXPECT_FALSE(storage.addUser(1, {120, 20}));
 
     std::vector<int>prod = storage.getProductsByUserId(1);
-    // the user should have 4 products
-    EXPECT_EQ(prod.size(),4);
-    EXPECT_EQ(prod[0], 100);
-    EXPECT_EQ(prod[1], 200);
-    EXPECT_EQ(prod[2], 120);
-    EXPECT_EQ(prod[3], 20);
+    // the user should have 2 products
+    EXPECT_EQ(prod.size(),2);
 }
 
 
@@ -143,4 +140,35 @@ TEST(FileStorageTest, NoDuplicateProducts) {
     
     // 100 should be only one time in the product list.
     EXPECT_EQ(prod.size(), 3);
+}
+
+// cheack the updete user logic.
+TEST(FileStorageTest, UpdateExistingUserPatch) {
+    std::string path = "data/test_patch_logic.txt";
+    FileStorage storage(path);
+    // create new user.
+    storage.addUser(1, {100}); 
+    // update existing user should succeed
+    EXPECT_TRUE(storage.updateUser(1, {200, 300}));
+    
+    // if the user doent exist return false.
+    EXPECT_FALSE(storage.updateUser(999, {500}));
+
+    //cheack if the products actually updated.
+    EXPECT_EQ(storage.getProductsByUserId(1).size(), 3);
+}
+
+// cheack the DELEATE logic
+TEST(FileStorageTest, RemoveProductsLogic) {
+    std::string path = "data/test_delete_logic.txt";
+    FileStorage storage(path);
+    storage.addUser(1, {10, 20, 30});
+
+    // delete existing product from user.
+    storage.removeUserProduct(1, {20});
+    std::vector<int> prod = storage.getProductsByUserId(1);
+    EXPECT_EQ(prod.size(), 2);
+
+    // make sure that the product is actually removed.
+    EXPECT_TRUE(std::find(prod.begin(), prod.end(), 20) == prod.end());
 }
