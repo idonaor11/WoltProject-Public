@@ -15,7 +15,7 @@ int main(int argc, char* argv[]) {
 
     // Create a TCP Socket
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
-    if (server_fd == -0) {
+    if (server_fd < 0) { // Fixed: checking for -1 (or less than 0)
         std::cerr << "Failed to create socket" << std::endl;
         return 1;
     }
@@ -45,12 +45,11 @@ int main(int argc, char* argv[]) {
 
     std::cout << "Wolt TCP Server is running and listening on port " << port << "..." << std::endl;
 
-    // Blocking loop to keep the server alive and accept clients
+    // Loop to keep the server alive and accept clients (Fixed: single clean loop)
     while (true) {
         sockaddr_in client_address{};
         socklen_t client_len = sizeof(client_address);
         
-        // This blocks execution until a client connects
         int client_fd = accept(server_fd, (struct sockaddr*)&client_address, &client_len);
         if (client_fd < 0) {
             std::cerr << "Accept failed" << std::endl;
@@ -59,7 +58,55 @@ int main(int argc, char* argv[]) {
 
         std::cout << "New client connected from " << inet_ntoa(client_address.sin_addr) << std::endl;
         
-        // Temporary placeholder: close connection immediately
+        // Handle client communication protocol
+        char buffer[1024];
+        std::string stream_accumulator = "";
+ 
+        while (true) {
+            // Clear the buffer before reading
+            memset(buffer, 0, sizeof(buffer));
+            
+            // Read raw bytes from the client socket
+            ssize_t bytes_received = recv(client_fd, buffer, sizeof(buffer) - 1, 0);
+
+            if (bytes_received < 0) {
+                std::cerr << "Read error occurred on client socket" << std::endl;
+                break; 
+            }
+            if (bytes_received == 0) {
+                std::cout << "Client disconnected gracefully" << std::endl;
+                break; 
+            }
+              
+            // Keep collecting inputs from the user 
+            stream_accumulator += std::string(buffer, bytes_received);
+
+            // If we see newline we understand that we have a complete command to process
+            size_t newline_pos;
+            while ((newline_pos = stream_accumulator.find('\n')) != std::string::npos) {
+                // Extract the command substring (excluding the \n)
+                std::string command = stream_accumulator.substr(0, newline_pos);
+                
+                // Clean up carriage returns (\r) if client sends \r\n (e.g., from telnet/nc)
+                if (!command.empty() && command.back() == '\r') {
+                    command.pop_back();
+                }
+
+                // Log the successfully parsed message
+                std::cout << "[Protocol Parser] Executing command: " << command << std::endl;
+
+                // --- Placeholder for Sub-task 3 (CLI Integration) ---
+                // For now, we just echo a response back to confirm receipts
+                std::string response = "Server ACK: " + command + "\n";
+                send(client_fd, response.c_str(), response.length(), 0);
+                // ------------------------------------------------------
+
+                // Erase the processed message from the accumulator
+                stream_accumulator.erase(0, newline_pos + 1);
+            }
+        }
+
+        // Close the client socket when exiting the communication loop
         close(client_fd);
     }
 
