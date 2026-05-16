@@ -5,6 +5,11 @@
 #include <arpa/inet.h>
 #include <sys/socket.h>
 
+// --- PW-48: Integration with Andy's CLI components ---
+#include "CLI_Andy/AndyCLI.h"
+#include "CLI_Andy/CommandParser.h"
+// -----------------------------------------------------
+
 int main(int argc, char* argv[]) {
     // Default port if no argument is provided
     int port = 12345; 
@@ -42,6 +47,10 @@ int main(int argc, char* argv[]) {
         close(server_fd);
         return 1;
     }
+
+    //  Initialize CLI component outside the communication loop 
+    CommandParser parser; 
+    AndyCLI andyCli(parser); 
 
     std::cout << "Wolt TCP Server is running and listening on port " << port << "..." << std::endl;
 
@@ -95,11 +104,14 @@ int main(int argc, char* argv[]) {
                 // Log the successfully parsed message
                 std::cout << "[Protocol Parser] Executing command: " << command << std::endl;
 
-                // --- Placeholder for Sub-task 3 (CLI Integration) ---
-                // For now, we just echo a response back to confirm receipts
-                std::string response = "Server ACK: " + command + "\n";
-                send(client_fd, response.c_str(), response.length(), 0);
-                // ------------------------------------------------------
+                // --- PW-48: Pass the raw string to Andy's component and get the response ---
+                // We forward the command to the processing engine and capture its output
+                std::string app_response = andyCli.processRawCommand(command);
+
+                // Append newline delimiter so our Python client knows where the response ends
+                std::string network_response = app_response + "\n";
+                send(client_fd, network_response.c_str(), network_response.length(), 0);
+                // ---------------------------------------------------------------------------
 
                 // Erase the processed message from the accumulator
                 stream_accumulator.erase(0, newline_pos + 1);
