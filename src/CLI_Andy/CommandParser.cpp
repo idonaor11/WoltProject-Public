@@ -73,6 +73,7 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
         return std::make_unique<RecommendCommand>(userId, productId, _engine);
     }
 
+    
     // Unknown command - return nullptr for silent ignore
     return std::make_unique<StatusResponseCommand>("400 Bad Request");
 }
