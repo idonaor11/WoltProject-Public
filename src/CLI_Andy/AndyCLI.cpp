@@ -22,6 +22,5 @@ std::string AndyCLI::processRawCommand(const std::string& request) {
     // 3. החזרת std::cout למצבו המקורי
     std::cout.rdbuf(oldCoutBuffer);
 
-    // 4. החזרת הפלט שנלכד
     return captureStream.str();
 }
