@@ -51,7 +51,7 @@ TEST_F(CommandParserTest, ParsesPostCommandSuccess) {
 
 TEST_F(CommandParserTest, ReturnsStatusResponseForPostExistingUser) {
     storage.addUser(1, {101}); // המשתמש כבר קיים
-    auto cmd = parser.parse("POST 1 102 103"); // פקודת POST למשתמש קיים צריכה להיכשל (400)
+    auto cmd = parser.parse("PoST 1 102 103"); // פקודת POST למשתמש קיים צריכה להיכשל (400)
     ASSERT_NE(cmd, nullptr);
     EXPECT_EQ(cmd->getName(), "status_response");
 }
@@ -63,13 +63,13 @@ TEST_F(CommandParserTest, HandlesMultipleSpacesInPost) {
 }
 
 TEST_F(CommandParserTest, ReturnsStatusResponseForPostWithoutProducts) {
-    auto cmd = parser.parse("POST 99"); 
+    auto cmd = parser.parse("POsT 99"); 
     ASSERT_NE(cmd, nullptr);
     EXPECT_EQ(cmd->getName(), "status_response");
 }
 
 TEST_F(CommandParserTest, ReturnsStatusResponseForNonNumericProductInPost) {
-    auto cmd = parser.parse("POST 99 101 abc");
+    auto cmd = parser.parse("post 99 101 abc");
     ASSERT_NE(cmd, nullptr);
     EXPECT_EQ(cmd->getName(), "status_response");
 }
@@ -120,21 +120,21 @@ TEST_F(CommandParserTest, HandlesMultipleSpacesInPatch) {
 }
 
 TEST_F(CommandParserTest, ReturnsStatusResponseForPatchNonExistingUser) {
-    auto cmd = parser.parse("PATCH 99 101 102"); // משתמש 99 לא קיים -> 404
+    auto cmd = parser.parse("PAtCH 99 101 102"); // משתמש 99 לא קיים -> 404
     ASSERT_NE(cmd, nullptr);
     EXPECT_EQ(cmd->getName(), "status_response");
 }
 
 TEST_F(CommandParserTest, ReturnsStatusResponseForPatchWithoutProducts) {
     storage.addUser(1, {100});
-    auto cmd = parser.parse("PATCH 1"); 
+    auto cmd = parser.parse("PaTCH 1"); 
     ASSERT_NE(cmd, nullptr);
     EXPECT_EQ(cmd->getName(), "status_response");
 }
 
 TEST_F(CommandParserTest, ReturnsStatusResponseForNonNumericProductInPatch) {
     storage.addUser(1, {100});
-    auto cmd = parser.parse("PATCH 1 101 abc");
+    auto cmd = parser.parse("patch 1 101 abc");
     ASSERT_NE(cmd, nullptr);
     EXPECT_EQ(cmd->getName(), "status_response");
 }
@@ -149,21 +149,21 @@ TEST_F(CommandParserTest, ParsesDeleteCommandSuccess) {
 }
 
 TEST_F(CommandParserTest, ReturnsStatusResponseForDeleteNonExistingUser) {
-    auto cmd = parser.parse("DELETE 99 101 102"); // משתמש לא קיים -> 404
+    auto cmd = parser.parse("DElETE 99 101 102"); // משתמש לא קיים -> 404
     ASSERT_NE(cmd, nullptr);
     EXPECT_EQ(cmd->getName(), "status_response");
 }
 
 TEST_F(CommandParserTest, ReturnsStatusResponseForDeleteWithoutProducts) {
     storage.addUser(1, {101});
-    auto cmd = parser.parse("DELETE 1");
+    auto cmd = parser.parse("DeLETE 1");
     ASSERT_NE(cmd, nullptr);
     EXPECT_EQ(cmd->getName(), "status_response");
 }
 
 TEST_F(CommandParserTest, ReturnsStatusResponseForNonNumericProductInDelete) {
     storage.addUser(1, {101});
-    auto cmd = parser.parse("DELETE 1 101 xyz");
+    auto cmd = parser.parse("delete 1 101 xyz");
     ASSERT_NE(cmd, nullptr);
     EXPECT_EQ(cmd->getName(), "status_response");
 }
