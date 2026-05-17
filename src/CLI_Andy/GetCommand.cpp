@@ -1,15 +1,16 @@
-#include "RecommendCommand.h"
+#include "GetCommand.h"
 #include <iostream>
 #include <vector>
 
-RecommendCommand::RecommendCommand(int userId, int productId, InterfaceRecommender& engine) 
+GetCommand::GetCommand(int userId, int productId, InterfaceRecommender& engine) 
     : _userId(userId), _productId(productId), _engine(engine) {}
 
-std::string RecommendCommand::getName() const {
-    return "recommend";
+std::string GetCommand::getName() const {
+    return "get";
 }
 
-void RecommendCommand::execute() {
+void GetCommand::execute() {
+    std::cout << "200 Ok\n" << std::endl;
     // Call recommendation algorithm to get product list
     std::vector<int> results = _engine.recommend(_userId, _productId);
 

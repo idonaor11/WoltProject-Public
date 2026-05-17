@@ -1,12 +1,14 @@
 #include "CommandParser.h"
-#include "AddCommand.h"
-#include "RecommendCommand.h"
 #include "HelpCommand.h"
 #include <sstream>
 #include <vector>
 #include "../storage/FileStorage.h"
 #include "RecommandCmake/InterfaceRecommender.h"
 #include "StatusResponseCommand.h"
+#include "PostCommand.h"
+#include "GetCommand.h"
+#include "PatchCommand.h"
+#include "DeleteCommand.h"
 
 /**
  * PW-13: Implementation of the parse method.
@@ -31,11 +33,14 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
         return std::make_unique<HelpCommand>();
     }
 
-    // Handle add command
-    if (firstWord == "add") {
+    // Handle POST command (Replaces add)
+    if (firstWord == "POST") {
         int userId;
         if (!(ss >> userId)) return std::make_unique<StatusResponseCommand>("400 Bad Request");
-
+    // שימוש במתודה של עידו: אם המשתמש כבר קיים -> שגיאה 400 לפי הפרוטוקול
+        if (_storage.userExist(userId)) {
+             return std::make_unique<StatusResponseCommand>("400 Bad Request");
+        }
         std::vector<int> productIds;
         int pid;
         while (ss >> pid) {
@@ -52,11 +57,67 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
             return std::make_unique<StatusResponseCommand>("400 Bad Request");
         }
 
-        return std::make_unique<AddCommand>(userId, productIds, _storage);
+        return std::make_unique<PostCommand>(userId, productIds, _storage);
     }
+    
+    // Handle PATCH command
+    if (firstWord == "PATCH") {
+        int userId;
+        if (!(ss >> userId)) return std::make_unique<StatusResponseCommand>("400 Bad Request");
+
+        std::vector<int> productIds;
+        int pid;
+        while (ss >> pid) {
+            productIds.push_back(pid);
+        }
+
+        if (ss.fail() && !ss.eof()) {
+             return std::make_unique<StatusResponseCommand>("400 Bad Request");
+        }
+
+         if (productIds.empty()) {
+             return std::make_unique<StatusResponseCommand>("400 Bad Request");
+        }
+
+         // שימוש במתודה של עידו: אם המשתמש *לא* קיים -> החזרת 404 Not Found
+         if (!_storage.userExist(userId)) {
+              return std::make_unique<StatusResponseCommand>("404 Not Found");
+         }
+
+        return std::make_unique<PatchCommand>(userId, productIds, _storage);
+    }    
+    
+    // Handle DELETE command (PW-93)
+    if (firstWord == "DELETE") {
+        int userId;
+        if (!(ss >> userId)) return std::make_unique<StatusResponseCommand>("400 Bad Request");
+
+        std::vector<int> productIds;
+        std::string token;
+        while (ss >> token) {
+            try {
+                size_t pos;
+                int pid = std::stoi(token, &pos);
+                if (pos != token.size()) return std::make_unique<StatusResponseCommand>("400 Bad Request");
+                productIds.push_back(pid);
+            } catch (...) {
+                return std::make_unique<StatusResponseCommand>("400 Bad Request");
+            }
+        }
+
+        if (productIds.empty()) return std::make_unique<StatusResponseCommand>("400 Bad Request");
+
+        // בדיקה אם המשתמש קיים - אם לא קיים מחזירים 404 לפי הפרוטוקול
+        if (!_storage.userExist(userId)) {
+             return std::make_unique<StatusResponseCommand>("404 Not Found");
+        }
+
+        return std::make_unique<DeleteCommand>(userId, productIds, _storage);
+    }
+    
 
     // Handle recommend command
-    if (firstWord == "recommend") {
+    if (firstWord == "GET") {
         int userId, productId;
         
         // Read exactly two integers
@@ -70,7 +131,7 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
             return std::make_unique<StatusResponseCommand>("400 Bad Request");
         }
 
-        return std::make_unique<RecommendCommand>(userId, productId, _engine);
+        return std::make_unique<GetCommand>(userId, productId, _engine);
     }
 
     
