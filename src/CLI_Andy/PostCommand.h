@@ -1,5 +1,5 @@
-#ifndef ADD_COMMAND_H
-#define ADD_COMMAND_H
+#ifndef POST_COMMAND_H
+#define POST_COMMAND_H
 
 #include "Command.h"
 #include <vector>
@@ -10,12 +10,12 @@
  * PW-13: Concrete command for adding product views.
  * Stores the user ID and the list of product IDs extracted by the Parser.
  */
-class AddCommand : public Command {
+class PostCommand : public Command {
 public:
     // Constructor receiving the extracted data
-    AddCommand(int userId, std::vector<int> productIds, FileStorage& storage);
+    PostCommand(int userId, std::vector<int> productIds, FileStorage& storage);
 
-    // Returns "add" for identification purposes
+    // Returns "post" for identification purposes
     std::string getName() const override;
 
     // Logic implementation (at this stage a stub for task PW-12)

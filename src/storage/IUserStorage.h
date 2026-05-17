@@ -1,4 +1,5 @@
-#ifndef IUserStorage
+#ifndef I_USER_STORAGE_H
+#define I_USER_STORAGE_H
 #include <vector>
 #include <map>
 #include "RecommandCmake/InterfaceRecommender.h"
