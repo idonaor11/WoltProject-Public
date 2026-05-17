@@ -14,6 +14,6 @@ void PostCommand::execute() {
     if (_storage.addUser(_userId, _productIds)) {
         std::cout << "201 Created" << std::endl;
     } else {
-        std::cout << "400 Bad Request" << std::endl;
+        std::cout << "404 Not Found" << std::endl;
     }
 }

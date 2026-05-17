@@ -8,6 +8,6 @@ void DeleteCommand::execute() {
         std::cout << "204 No Content" << std::endl;
     } else {
         // אם המחיקה נכשלה (למשל, מוצר לא היה קיים אצל המשתמש)
-        std::cout << "400 Bad Request" << std::endl;
+        std::cout << "404 Not Found" << std::endl;
     }
 }

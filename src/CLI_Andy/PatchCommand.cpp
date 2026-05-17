@@ -7,6 +7,6 @@ void PatchCommand::execute() {
         // הדפסה לפרוטוקול הרשת כפי שנדרש בהנחיות
         std::cout << "204 No Content" << std::endl;
     } else {
-        std::cout << "400 Bad Request" << std::endl;
+        std::cout << "404 Not Found" << std::endl;
     }
 }
