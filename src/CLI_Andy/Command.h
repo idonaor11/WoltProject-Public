@@ -1,6 +1,5 @@
 #ifndef COMMAND_H
 #define COMMAND_H
-
 #include <string>
 
 // Abstract base class for all commands (SOLID: Interface Segregation)

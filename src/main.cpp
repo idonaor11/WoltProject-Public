@@ -4,11 +4,10 @@
 #include <unistd.h>
 #include <arpa/inet.h>
 #include <sys/socket.h>
-
-// --- PW-48: Integration with Andy's CLI components ---
 #include "CLI_Andy/AndyCLI.h"
 #include "CLI_Andy/CommandParser.h"
-// -----------------------------------------------------
+#include "storage/FileStorage.h"        
+#include "RecommandCmake/RecommendLogicAlgo.h"
 
 int main(int argc, char* argv[]) {
     // Default port if no argument is provided
@@ -49,7 +48,9 @@ int main(int argc, char* argv[]) {
     }
 
     //  Initialize CLI component outside the communication loop 
-    CommandParser parser; 
+    FileStorage storage; 
+    RecommendLogicAlgo recommenderEngine(storage); 
+    CommandParser parser(storage, recommenderEngine); 
     AndyCLI andyCli(parser); 
 
     std::cout << "Wolt TCP Server is running and listening on port " << port << "..." << std::endl;
@@ -96,7 +97,7 @@ int main(int argc, char* argv[]) {
                 // Extract the command substring (excluding the \n)
                 std::string command = stream_accumulator.substr(0, newline_pos);
                 
-                // Clean up carriage returns (\r) if client sends \r\n (e.g., from telnet/nc)
+                // Clean up carriage returns (\r) if client sends \r\n 
                 if (!command.empty() && command.back() == '\r') {
                     command.pop_back();
                 }
@@ -104,15 +105,13 @@ int main(int argc, char* argv[]) {
                 // Log the successfully parsed message
                 std::cout << "[Protocol Parser] Executing command: " << command << std::endl;
 
-                // --- PW-48: Pass the raw string to Andy's component and get the response ---
-                // We forward the command to the processing engine and capture its output
+                // Forward the command to the processing engine and capture its output
                 std::string app_response = andyCli.processRawCommand(command);
 
                 // Append newline delimiter so our Python client knows where the response ends
                 std::string network_response = app_response + "\n";
                 send(client_fd, network_response.c_str(), network_response.length(), 0);
-                // ---------------------------------------------------------------------------
-
+                
                 // Erase the processed message from the accumulator
                 stream_accumulator.erase(0, newline_pos + 1);
             }

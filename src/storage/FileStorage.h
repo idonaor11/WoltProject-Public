@@ -96,14 +96,32 @@ public:
         inputFile.close();
     }
 
-    
-    void addUser(int id, std::vector<int> prods) {
+    // check if user exist by id.
+    bool userExist(int id) const override {
+        return userData.count(id) > 0;
+    }
 
-         // Skip invalid user IDs, or empty product lists.
-        if (id <= 0 || prods.empty()) {
-            return;
+
+    // PATCH logic - return true if the user was added, false if the user already exists or invalid input.
+    bool addUser(int id, std::vector<int> prods) override {
+
+         // return false if invalid user IDs, or empty product lists or the user already exists.
+        if (id <= 0 || prods.empty() || userExist(id)) {
+            return false;
         }
-        //  Get the products.
+        // Add the user to the map and save the data.
+        userData[id] = prods;
+        saveData();
+        return true;
+    }
+
+    // PATCH logic - return true if the user was updated, false if the user doesn't exist or invalid input.
+    bool updateUser(int id, std::vector<int> prods) override {
+        // return false if invalid user IDs, or empty product lists or the user doesn't exist.
+        if (id <= 0 || prods.empty() || !userExist(id)) {
+            return false;
+        }
+         //  Get the products.
         auto& userProd = userData[id];
         // Go over the new products and check if already exist.
         for (int product : prods) {
@@ -114,6 +132,29 @@ public:
             }
         }
         saveData();
+        return true;
+    }
+
+    // remove product from user.
+    void removeUserProduct(int userId, const std::vector<int>& productIdToRemove) override {
+        if (!userExist(userId)) {
+            return;
+        }
+        auto& userProducts = userData[userId];
+        for (int productId : productIdToRemove) {
+            userProducts.erase(std::remove(userProducts.begin(), userProducts.end(), productId), userProducts.end());
+        }
+        // Remove the user if they have no products left
+        if (userProducts.empty()) {
+            userData.erase(userId); 
+        }
+        saveData(); // Save the updated data after removal.
+    } 
+
+    // Deletes the user data from storage.
+    void deleteData() override {
+        userData.clear();
+        saveData(); // Save the cleared data to the file.
     }
 
     // Get user's prodact by ID.

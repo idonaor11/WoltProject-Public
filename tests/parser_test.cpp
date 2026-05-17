@@ -29,7 +29,8 @@ TEST_F(CommandParserTest, ParsesHelpCommand) {
 
 TEST_F(CommandParserTest, IgnoresInvalidInput) {
     auto cmd = parser.parse("invalid_command_foo");
-    EXPECT_EQ(cmd, nullptr); 
+    ASSERT_NE(cmd, nullptr);
+    EXPECT_EQ(cmd->getName(), "status_response");
 }
 
 // --- Tests for ADD Command ---
@@ -48,17 +49,20 @@ TEST_F(CommandParserTest, HandlesMultipleSpacesInAdd) {
 
 TEST_F(CommandParserTest, ReturnsNullForAddWithoutProducts) {
     auto cmd = parser.parse("add 1"); 
-    EXPECT_EQ(cmd, nullptr);
+    ASSERT_NE(cmd, nullptr);
+    EXPECT_EQ(cmd->getName(), "status_response");
 }
 
 TEST_F(CommandParserTest, ReturnsNullForTabsInInput) {
     auto cmd = parser.parse("add\t1\t101");
-    EXPECT_EQ(cmd, nullptr);
+    ASSERT_NE(cmd, nullptr);
+    EXPECT_EQ(cmd->getName(), "status_response");
 }
 
 TEST_F(CommandParserTest, ReturnsNullForNonNumericProduct) {
     auto cmd = parser.parse("add 1 101 abc");
-    EXPECT_EQ(cmd, nullptr);
+    ASSERT_NE(cmd, nullptr);
+    EXPECT_EQ(cmd->getName(), "status_response");
 }
 
 // --- Tests for RECOMMEND Command ---
@@ -70,9 +74,13 @@ TEST_F(CommandParserTest, ParsesRecommendCommandSuccess) {
 }
 
 TEST_F(CommandParserTest, ReturnsNullForRecommendMissingArgs) {
-    EXPECT_EQ(parser.parse("recommend 1"), nullptr);
+    auto cmd = parser.parse("recommend 1");
+    ASSERT_NE(cmd, nullptr);
+    EXPECT_EQ(cmd->getName(), "status_response");
 }
 
 TEST_F(CommandParserTest, ReturnsNullForRecommendExtraArgs) {
-    EXPECT_EQ(parser.parse("recommend 1 104 999"), nullptr);
+    auto cmd = parser.parse("recommend 1 104 999");
+    ASSERT_NE(cmd, nullptr);
+    EXPECT_EQ(cmd->getName(), "status_response");
 }

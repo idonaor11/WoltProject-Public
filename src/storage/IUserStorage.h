@@ -12,6 +12,20 @@ class IUserStorage : public InterfaceDataProvider {
     
     // Loads the user data from storage.
     virtual void loadData() = 0;
-};
 
+    // Adds a new user.
+    virtual bool addUser(int id, std::vector<int> prods) = 0;
+    
+    // Updates an existing user. 
+    virtual bool updateUser(int id, std::vector<int> prods) = 0;
+
+    //check if user exist by id.
+    virtual bool userExist(int id) const = 0;
+
+    // remove product from user.
+    virtual void removeUserProduct(int userId, const std::vector<int>& productIdToRemove) = 0;
+
+    // Deletes the user data from storage.
+    virtual void deleteData() = 0;
+};
 #endif
