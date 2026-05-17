@@ -164,6 +164,7 @@ TEST(FileStorageTest, UpdateExistingUserPatch) {
 TEST(FileStorageTest, RemoveProductsLogic) {
     std::string path = "data/test_delete_logic.txt";
     FileStorage storage(path);
+     storage.deleteData();
     storage.addUser(1, {10, 20, 30});
 
     // delete existing product from user.
@@ -173,4 +174,22 @@ TEST(FileStorageTest, RemoveProductsLogic) {
 
     // make sure that the product is actually removed.
     EXPECT_TRUE(std::find(prod.begin(), prod.end(), 20) == prod.end());
+}
+
+// try to delete product that isnt exist for the user. 
+TEST(FileStorageTest, DeleteNonExistingProduct) {
+    std::string path = "data/test_delete_non_existing_prod.txt";
+    FileStorage storage(path);
+    storage.deleteData(); //clear the storage before the test.
+    storage.addUser(1, {10, 20});
+
+    bool result = storage.removeUserProduct(1, {30});
+
+    EXPECT_FALSE(result); 
+    
+    // make sure that the existing products are not affected.
+    std::vector<int> prod = storage.getProductsByUserId(1);
+    EXPECT_EQ(prod.size(), 2);
+    EXPECT_EQ(prod[0], 10);
+    EXPECT_EQ(prod[1], 20);
 }
