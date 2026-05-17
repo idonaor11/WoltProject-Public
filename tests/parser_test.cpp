@@ -110,3 +110,27 @@ TEST_F(CommandParserTest, AndyCliCapturesValidCommandOutput) {
     EXPECT_EQ(response, "101 102\n");
     //EXPECT_EQ(response, "500\n");
 }
+
+// --- Tests for Overhauled Help Command Output Format (PW-87 / PW-83) ---
+
+TEST_F(CommandParserTest, AndyCliCapturesOverhauledHelpOutput) {
+    // 1. יצירת מופע של רכיב הגישור והזרקת הפארסר לתוכו
+    AndyCLI andyCli(parser);
+    
+    // 2. הרצת פקודת העזרה הגולמית. המתודה תלכוד את פלט ה-std::cout ותחזיר אותו כסטרינג
+    std::string response = andyCli.processRawCommand("help");
+    
+    // 3. הגדרת הפלט המדויק המצופה מהפרוטוקול החדש:
+    //    - סדר אלפביתי קשיח (DELETE, GET, PATCH, POST, help בסוף)
+    //    - תחילית נקודתיים מפורשת אחרי המילה arguments:
+    //    - ירידת שורה (\n) בסוף כל שורת הדפסה
+    std::string expectedOutput = 
+        "  DELETE, arguments: [userid] [productid1] [productid2] ...\n"
+        "  GET, arguments: [userid] [productid]\n"
+        "  PATCH, arguments: [userid] [productid1] [productid2] ...\n"
+        "  POST, arguments: [userid] [productid1] [productid2] ...\n"
+        "  help\n";
+        
+    // 4. השוואה ואימות של שוויון מוחלט בין הסטרינג שנלכד לבין הגדרת הפרוטוקול
+    EXPECT_EQ(response, expectedOutput);
+}
