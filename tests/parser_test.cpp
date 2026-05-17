@@ -134,3 +134,33 @@ TEST_F(CommandParserTest, AndyCliCapturesOverhauledHelpOutput) {
     // 4. השוואה ואימות של שוויון מוחלט בין הסטרינג שנלכד לבין הגדרת הפרוטוקול
     EXPECT_EQ(response, expectedOutput);
 }
+
+// --- Tests for PATCH Command (PW-90) ---#############################################################
+
+// בדיקה 1: פקודת PATCH תקינה עם מספר מוצרים מפורקת בהצלחה
+TEST_F(CommandParserTest, ParsesPatchCommandSuccess) {
+    auto cmd = parser.parse("PATCH 1 101 102 103");
+    ASSERT_NE(cmd, nullptr);
+    EXPECT_EQ(cmd->getName(), "patch");
+}
+
+// בדיקה 2: הפארסר יודע להתמודד עם רווחים כפולים או מיותרים בתוך פקודת PATCH
+TEST_F(CommandParserTest, HandlesMultipleSpacesInPatch) {
+    auto cmd = parser.parse("PATCH    2      201   202");
+    ASSERT_NE(cmd, nullptr);
+    EXPECT_EQ(cmd->getName(), "patch");
+}
+
+// בדיקה 3: מקרה קצה - אם שלחו PATCH עם מזהה משתמש אבל בלי אף מוצר, זו שגיאת מבנה (400)
+TEST_F(CommandParserTest, ReturnsStatusResponseForPatchWithoutProducts) {
+    auto cmd = parser.parse("PATCH 1"); 
+    ASSERT_NE(cmd, nullptr);
+    EXPECT_EQ(cmd->getName(), "status_response");
+}
+
+// בדיקה 4: מקרה קצה - אם אחד ממזהי המוצרים אינו מספר, זו שגיאת מבנה (400)
+TEST_F(CommandParserTest, ReturnsStatusResponseForNonNumericProductInPatch) {
+    auto cmd = parser.parse("PATCH 1 101 abc");
+    ASSERT_NE(cmd, nullptr);
+    EXPECT_EQ(cmd->getName(), "status_response");
+}
