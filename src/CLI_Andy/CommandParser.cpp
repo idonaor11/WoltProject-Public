@@ -114,6 +114,7 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
 
         return std::make_unique<DeleteCommand>(userId, productIds, _storage);
     }
+    
 
     // Handle recommend command
     if (firstWord == "GET") {
