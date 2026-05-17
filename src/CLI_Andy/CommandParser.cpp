@@ -58,7 +58,7 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
 
         return std::make_unique<PostCommand>(userId, productIds, _storage);
     }
-    /*
+    
     // Handle PATCH command
     if (firstWord == "PATCH") {
         int userId;
@@ -84,13 +84,7 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
          }
 
         return std::make_unique<PatchCommand>(userId, productIds, _storage);
-    }   */                      
-
-    
-    
-
-
-
+    }                        
 
     // Handle recommend command
     if (firstWord == "GET") {
