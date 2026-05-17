@@ -18,5 +18,6 @@ void GetCommand::execute() {
     for (size_t i = 0; i < results.size(); ++i) {
         std::cout << results[i] << (i == results.size() - 1 ? "" : " ");
     }
+    
     std::cout << std::endl; // Print newline at the end
 }
