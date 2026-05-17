@@ -135,21 +135,27 @@ public:
         return true;
     }
 
-    // remove product from user.
-    void removeUserProduct(int userId, const std::vector<int>& productIdToRemove) override {
+    // ----DELETE logic - return true if the product was removed,
+    // false if the user doesn't exist or the product isn't associated with the user.
+      // remove product from user.
+    bool removeUserProduct(int userId, const std::vector<int>& productIdToRemove) override {
         if (!userExist(userId)) {
-            return;
+            return false;
         }
         auto& userProducts = userData[userId];
+        // cheack if all the products to remove exist for the user.
+        for (int productId : productIdToRemove) {
+            if (std::find(userProducts.begin(), userProducts.end(), productId) == userProducts.end()) {
+                return false; // Product not found for the user.
+            }
+        }
+
         for (int productId : productIdToRemove) {
             userProducts.erase(std::remove(userProducts.begin(), userProducts.end(), productId), userProducts.end());
         }
-        // Remove the user if they have no products left
-        if (userProducts.empty()) {
-            userData.erase(userId); 
-        }
         saveData(); // Save the updated data after removal.
-    } 
+        return true;
+    }
 
     // Deletes the user data from storage.
     void deleteData() override {

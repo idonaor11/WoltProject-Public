@@ -24,7 +24,7 @@ class IUserStorage : public InterfaceDataProvider {
     virtual bool userExist(int id) const = 0;
 
     // remove product from user.
-    virtual void removeUserProduct(int userId, const std::vector<int>& productIdToRemove) = 0;
+    virtual bool removeUserProduct(int userId, const std::vector<int>& productIdToRemove) = 0;
 
     // Deletes the user data from storage.
     virtual void deleteData() = 0;
