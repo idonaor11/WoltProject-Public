@@ -9,6 +9,8 @@
 #include "GetCommand.h"
 #include "PatchCommand.h"
 #include "DeleteCommand.h"
+#include <cctype>
+#include <locale>
 
 /**
  * PW-13: Implementation of the parse method.
@@ -28,8 +30,12 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
         return std::make_unique<StatusResponseCommand>("400 Bad Request");
     }
 
+    for (char &c : firstWord) {
+        c = std::toupper(static_cast<unsigned char>(c));
+    }
+
     // Handle help command
-    if (firstWord == "help") {
+    if (firstWord == "HELP") {
         return std::make_unique<HelpCommand>();
     }
 
