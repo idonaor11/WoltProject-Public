@@ -2,7 +2,6 @@
 #include <sstream>
 #include <iostream>
 
-
 // אתחול הרפרנס של הפארסר בקונסטרקטור
 AndyCLI::AndyCLI(CommandParser& parser) : _parser(parser) {}
 
