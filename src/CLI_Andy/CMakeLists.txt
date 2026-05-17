@@ -7,6 +7,7 @@ add_library(CLILib
     PatchCommand.cpp
     AndyCLI.cpp
     StatusResponseCommand.cpp
+    DeleteCommand.cpp
 )
 
 target_include_directories(CLILib PUBLIC .)

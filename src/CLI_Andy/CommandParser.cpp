@@ -8,6 +8,7 @@
 #include "PostCommand.h"
 #include "GetCommand.h"
 #include "PatchCommand.h"
+#include "DeleteCommand.h"
 
 /**
  * PW-13: Implementation of the parse method.
@@ -84,7 +85,35 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
          }
 
         return std::make_unique<PatchCommand>(userId, productIds, _storage);
-    }                        
+    }    
+    
+    // Handle DELETE command (PW-93)
+    if (firstWord == "DELETE") {
+        int userId;
+        if (!(ss >> userId)) return std::make_unique<StatusResponseCommand>("400 Bad Request");
+
+        std::vector<int> productIds;
+        std::string token;
+        while (ss >> token) {
+            try {
+                size_t pos;
+                int pid = std::stoi(token, &pos);
+                if (pos != token.size()) return std::make_unique<StatusResponseCommand>("400 Bad Request");
+                productIds.push_back(pid);
+            } catch (...) {
+                return std::make_unique<StatusResponseCommand>("400 Bad Request");
+            }
+        }
+
+        if (productIds.empty()) return std::make_unique<StatusResponseCommand>("400 Bad Request");
+
+        // בדיקה אם המשתמש קיים - אם לא קיים מחזירים 404 לפי הפרוטוקול
+        if (!_storage.userExist(userId)) {
+             return std::make_unique<StatusResponseCommand>("404 Not Found");
+        }
+
+        return std::make_unique<DeleteCommand>(userId, productIds, _storage);
+    }
 
     // Handle recommend command
     if (firstWord == "GET") {
