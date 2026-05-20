@@ -32,8 +32,12 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
         c = std::toupper(static_cast<unsigned char>(c));
     }
 
-    // Handle help command
+    // Handle HELP command עם הגנה מפני ארגomנטים מיותרים
     if (firstWord == "HELP") {
+        std::string extra;
+        if (ss >> extra) { // אם יש עוד מילים/מספרים בצינור אחרי ה-HELP
+          return std::make_unique<StatusResponseCommand>("400 Bad Request");
+        }
         return std::make_unique<HelpCommand>();
     }
 
