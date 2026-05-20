@@ -23,4 +23,4 @@ Running with Docker
 ![Build](Images/build.png)
 ![Run](Images/run.png)
 ![Test](Images/test1.png) , ![](Images/test2.png)
-![Commends and errors print](commandsExemp.png) . ![](Images/errorHendle.png)
+![Commends and errors print](commandsExemp.png) , ![](Images/errorHendle.png)
