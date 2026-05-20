@@ -20,7 +20,7 @@ Running with Docker
 3. Run the Client (in a new terminal): "python3 src/client.py 127.0.0.1 12345" 
 4. Run Unit Tests: "docker run --rm wolt-app ./build/runTests"
 
-![Build](Images/image.png)
+![Build](Images/build.png)
 ![Run](Images/run.png)
 ![Test](Images/test1.png) , ![](Images/test2.png)
 ![Commends and errors print](commandsExemp.png) . ![](Images/errorHendle.png)
