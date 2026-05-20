@@ -2,12 +2,12 @@
 #include <iostream>
 
 void DeleteCommand::execute() {
-    // הפעלת לוגיקת המחיקה שעידו בנה ב-Storage ובדיקת התוצאה
+    // Execute deletion logic in storage and check the result
     if (_storage.removeUserProduct(_userId, _productIds)) {
-        // אם המחיקה הצליחה (החזיר true)
+        // If deletion succeeds
         std::cout << "204 No Content" << std::endl;
     } else {
-        // אם המחיקה נכשלה (למשל, מוצר לא היה קיים אצל המשתמש)
+        // If deletion fails (e.g., product did not exist for the user)
         std::cout << "404 Not Found" << std::endl;
     }
 }
