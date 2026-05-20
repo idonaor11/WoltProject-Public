@@ -8,6 +8,6 @@ std::string StatusResponseCommand::getName() const {
 }
 
 void StatusResponseCommand::execute() {
-    // מדפיסים למסך כרגיל, מנגנון הלכידה כבר יתפוס את זה
+    // Print standard output, stream capture mechanism handles it
     std::cout << _status << std::endl;
 }

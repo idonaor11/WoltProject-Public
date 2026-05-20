@@ -12,12 +12,9 @@
 #include <cctype>
 #include <locale>
 
-/**
- * PW-13: Implementation of the parse method.
- * Handles help, POST, PATCH, DELETE, and GET commands with structural error handling.
- */
+// Handles help, POST, PATCH, DELETE, and GET commands with structural error handling
 std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
-    // הבטחה שאין טאבים בקלט - שגיאת מבנה גנרית (400)
+    // Ensure no tabs are present in the input - generic structural error (400)
     if (input.find('\t') != std::string::npos) {
         return std::make_unique<StatusResponseCommand>("400 Bad Request");
     }
@@ -25,18 +22,22 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
     std::stringstream ss(input);
     std::string firstWord;
 
-    // חילוץ המילה הראשונה
+    // Extract the first word
     if (!(ss >> firstWord)) {
         return std::make_unique<StatusResponseCommand>("400 Bad Request");
     }
 
-    // הפיכת הפקודה ל-Uppercase עבור תמיכה ב-Case Insensitivity
+    // Convert command to uppercase for case insensitivity support
     for (char &c : firstWord) {
         c = std::toupper(static_cast<unsigned char>(c));
     }
 
-    // Handle help command
+    // Handle HELP command עם הגנה מפני ארגomנטים מיותרים
     if (firstWord == "HELP") {
+        std::string extra;
+        if (ss >> extra) { // אם יש עוד מילים/מספרים בצינור אחרי ה-HELP
+          return std::make_unique<StatusResponseCommand>("400 Bad Request");
+        }
         return std::make_unique<HelpCommand>();
     }
 
@@ -62,7 +63,7 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
             return std::make_unique<StatusResponseCommand>("400 Bad Request");
         }
 
-        // גישה נקייה: אין בדיקת userExist. האחריות מועברת לפקודה ולעידו.
+        // Clean approach: no userExist check here. Responsibility deferred to the command execution phase
         return std::make_unique<PostCommand>(userId, productIds, _storage);
     }
     
@@ -88,7 +89,7 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
              return std::make_unique<StatusResponseCommand>("400 Bad Request");
         }
 
-        // גישה נקייה: אין בדיקת userExist. האחריות מועברת לפקודה ולעידו.
+        // Clean approach: no userExist check here. Responsibility deferred to the command execution phase
         return std::make_unique<PatchCommand>(userId, productIds, _storage);
     }    
     
@@ -112,7 +113,7 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
 
         if (productIds.empty()) return std::make_unique<StatusResponseCommand>("400 Bad Request");
 
-        // גישה נקייה: אין בדיקת userExist. האחריות מועברת לפקודה ולעידו.
+        // Clean approach: no userExist check here. Responsibility deferred to the command execution phase
         return std::make_unique<DeleteCommand>(userId, productIds, _storage);
     }
 
@@ -132,6 +133,6 @@ std::unique_ptr<Command> CommandParser::parse(const std::string& input) {
         return std::make_unique<GetCommand>(userId, productId, _engine);
     }
     
-    // פקודה לא מוכרת
+    // Unknown command fallback
     return std::make_unique<StatusResponseCommand>("400 Bad Request");
 }

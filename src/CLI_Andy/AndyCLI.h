@@ -6,14 +6,14 @@
 
 class AndyCLI {
 public:
-    // הקונסטרקטור שמקבל את הפארסר פעם אחת בזמן הפעלת השרת
+    // Constructor accepting a reference to the CommandParser
     AndyCLI(CommandParser& parser);
 
-    // מתודת הקישוריות מקבלת כעת פרמטר אחד בלבד, בדיוק לפי החוזה המבוקש
+    // Processes the raw string command and returns the response
     std::string processRawCommand(const std::string& request);
 
 private:
-    CommandParser& _parser; // שמירת רפרנס לפארסר כמשתנה פנימי של המחלקה
+    CommandParser& _parser; // Internal reference to the CommandParser instances
 };
 
 #endif

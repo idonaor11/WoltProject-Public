@@ -1,18 +1,15 @@
 #include "HelpCommand.h"
 #include <iostream>
 
-/**
- * Returns the command identifier string.
- */
+ //Returns the command identifier string.
 std::string HelpCommand::getName() const {
     return "help";
 }
 
-/**
- * Prints the list of supported commands and their usage syntax.
- */
+
+ //Prints the list of supported commands and their usage syntax.
 void HelpCommand::execute() {
-    // הדפסת הפלטים כשהם צמודים לשמאל לחלוטין ללא רווחים מקדימים
+    // Print outputs left-aligned without any leading spaces
     std::cout << "DELETE, arguments: [userid] [productid1] [productid2] ..." << std::endl;
     std::cout << "GET, arguments: [userid] [productid]" << std::endl;
     std::cout << "PATCH, arguments: [userid] [productid1] [productid2] ..." << std::endl;

@@ -2,15 +2,15 @@
 #include <sstream>
 #include <iostream>
 
-// אתחול הרפרנס של הפארסר בקונסטרקטור
+// Initialize parser reference in the constructor
 AndyCLI::AndyCLI(CommandParser& parser) : _parser(parser) {}
 
 std::string AndyCLI::processRawCommand(const std::string& request) {
-    // 1. לכידת הסטרים של std::cout
+    // 1. Capture std::cout stream
     std::stringstream captureStream;
     std::streambuf* oldCoutBuffer = std::cout.rdbuf(captureStream.rdbuf());
 
-    // 2. הפעלת הפארסר באמצעות המשתנה הפנימי של המחלקה (_parser)
+    // 2. Invoke parser using the internal class member (_parser)
     auto cmd = _parser.parse(request);
     
     if (cmd != nullptr) {
@@ -19,7 +19,7 @@ std::string AndyCLI::processRawCommand(const std::string& request) {
         std::cout << "400 Bad Request" << std::endl;
     }
 
-    // 3. החזרת std::cout למצבו המקורי
+    // 3. Restore std::cout to its original state
     std::cout.rdbuf(oldCoutBuffer);
 
     return captureStream.str();

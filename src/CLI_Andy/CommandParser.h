@@ -9,8 +9,11 @@
 
 class CommandParser {
 public:
-   CommandParser(FileStorage& storage, InterfaceRecommender& engine) : _storage(storage), _engine(engine) {}
-   std::unique_ptr<Command> parse(const std::string& input);
+    // Initialize dependencies via reference
+    CommandParser(FileStorage& storage, InterfaceRecommender& engine) : _storage(storage), _engine(engine) {}
+    
+    // Parses raw input string into an executable command object
+    std::unique_ptr<Command> parse(const std::string& input);
 
 private:
     FileStorage& _storage;

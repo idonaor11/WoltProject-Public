@@ -8,7 +8,9 @@ class StatusResponseCommand : public Command {
 public:
     StatusResponseCommand(const std::string& status);
     std::string getName() const override;
-    void execute() override; // חוזר להיות void ומקבל override תקין
+    
+    // Executes the command to output the stored network status string
+    void execute() override;
 
 private:
     std::string _status;

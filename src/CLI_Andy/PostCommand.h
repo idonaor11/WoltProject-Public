@@ -7,7 +7,6 @@
 #include "../storage/FileStorage.h" // Assuming Storage is defined in this header
 
 /**
- * PW-13: Concrete command for adding product views.
  * Stores the user ID and the list of product IDs extracted by the Parser.
  */
 class PostCommand : public Command {
