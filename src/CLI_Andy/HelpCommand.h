@@ -4,19 +4,13 @@
 #include "Command.h"
 #include <string>
 
-/**
- * Command to display available system instructions and usage help.
- */
+  //Command to display available system instructions and usage help.
 class HelpCommand : public Command {
 public:
-    /**
-     * Returns the unique identifier for the help command.
-     */
+     //Returns the unique identifier for the help command.
     std::string getName() const override;
 
-    /**
-     * Executes the logic to print help information to the user.
-     */
+      //Executes the logic to print help information to the user.
     void execute() override;
 };
 

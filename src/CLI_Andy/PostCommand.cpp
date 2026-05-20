@@ -10,7 +10,7 @@ std::string PostCommand::getName() const {
 }
 
 void PostCommand::execute() {
-    // המתודה של עידו מחזירה true אם ההוספה הצליחה
+    // Storage method returns true if insertion succeeds
     if (_storage.addUser(_userId, _productIds)) {
         std::cout << "201 Created" << std::endl;
     } else {
