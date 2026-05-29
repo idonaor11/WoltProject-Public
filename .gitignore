@@ -17,3 +17,5 @@ data/test_*.txt
 wolt_app
 runTests
 test_suite
+
+node_modules/
