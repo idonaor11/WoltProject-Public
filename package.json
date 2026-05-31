@@ -1,0 +1,27 @@
+{
+  "name": "woltproject3",
+  "version": "1.0.0",
+  "description": "About the Application:\r A C++ Client-Server product recommendation system operating over a TCP connection. \r It suggests new items by looking at other users with similar tastes.\r The server handles logic and data persistence, while the Python 3 client transmits commands and displays responses.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AndyTefalet/WoltProject3.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/AndyTefalet/WoltProject3/issues"
+  },
+  "homepage": "https://github.com/AndyTefalet/WoltProject3#readme",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
