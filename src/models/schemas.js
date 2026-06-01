@@ -4,6 +4,7 @@
 // defin each product and its properties
 const ProductSchema = {
     id: "number",
+    isActive: "boolean",
     restaurantId: "number",
     name: "string",
     description: "string",
@@ -22,6 +23,7 @@ const UserSchema = {
 const RestaurantSchema = {
     id: "number",
     name: "string",
+    isActive: "boolean",
     address: "string",
     rating: "number",
     isOpen: "boolean"
