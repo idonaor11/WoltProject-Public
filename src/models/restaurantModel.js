@@ -29,11 +29,11 @@ const updateRestaurant = (id, newRestaurantData) => {
     if (restaurantIndex === -1) {
         return null;
     }
-    restaurants[restaurantIndex] = {
-        ...restaurants[restaurantIndex],
+    restaurant[restaurantIndex] = {
+        ...restaurant[restaurantIndex],
         ...newRestaurantData
     };
-    return restaurants[restaurantIndex];
+    return restaurant[restaurantIndex];
 }
 
 const deleteRestaurant = (id) => {
@@ -44,8 +44,6 @@ const deleteRestaurant = (id) => {
     restaurant[restaurantIndex].isActive = false;
     return true;
 };
-
-
 
 module.exports = {
     createRestaurant,

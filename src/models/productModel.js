@@ -26,6 +26,14 @@ const getProductById = (id) => {
     return product.find(p => p.id === parseInt(id)) || null;
 };
 
+// get all the product.
+const getAllProducts = (justActiveProducts=true) => {
+    if (justActiveProducts) {
+        return product.filter(p => p.isActive);
+    }
+    return product;
+};
+
 const updateProduct = (id, newProductData) => {
     const productIndex = product.findIndex(p => p.id === parseInt(id));
     if (productIndex === -1) {
@@ -51,6 +59,7 @@ module.exports = {
     createProduct,
     getProductByRestaurantId,
     getProductById,
+    getAllProducts,
     updateProduct,
     deleteProduct
 };  
