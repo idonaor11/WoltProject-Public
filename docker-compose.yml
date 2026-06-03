@@ -2,38 +2,43 @@ version: '3.8'
 
 services:
   wolt-server:
-    # Build the image using the Dockerfile in the current directory
     build:
       context: .
       dockerfile: Dockerfile
     container_name: wolt_server_container
-    # Map port 12345 on the host to port 12345 inside the container
     ports:
       - "12345:12345"
-    # Mount local data folder to container for persistence
     volumes:
       - ./data:/app/data
     networks:
       - wolt-network
 
   wolt-client:
-    # Use official lightweight Python image from Docker Hub
     image: python:3.9-slim
     container_name: wolt_client_container
-    # Keep the container alive and open for terminal input (Crucial for interactive CLI)
     stdin_open: true
     tty: true
-    # Mount the client source directory to run the script inside the container
     volumes:
       - ./src:/app/src
     working_dir: /app
-    # Ensure the client container only starts after the server is up and running
     depends_on:
       - wolt-server
     networks:
       - wolt-network
 
-  # Define the shared network for container-to-container communication
+ 
+  wolt-node-app:
+    build:
+      context: .
+      dockerfile: Dockerfile.node 
+    container_name: wolt_node_container
+    ports:
+      - "3000:3000" 
+    depends_on:
+      - wolt-server
+    networks:
+      - wolt-network
+
 networks:
-   wolt-network:
+  wolt-network:
     driver: bridge
