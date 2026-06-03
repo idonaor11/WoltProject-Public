@@ -9,7 +9,7 @@ function protectedRoute(req, res, next) {
     const token = authHeader && authHeader.split(' ')[1];
 
     if (token == null) {
-        return res.status(401).json({ error: "Access denied. No token avaibale." });
+        return res.status(401).json({ error: "Access denied. No token available." });
     }
      // we use try and catch because verify can crash our site 
     try {
