@@ -1,11 +1,13 @@
 const restaurantModel = require('../models/restaurantModel');
 const asyncWrapper = require('../utils/asyncWrapper');
 
+// Fetch all restaurants
 const getAllRestaurants = asyncWrapper(async (req, res) => {
     const restaurants = restaurantModel.getAllRestaurants(true);
     return res.status(200).json(restaurants);
 });
 
+// Create a new restaurant
 const createRestaurant = asyncWrapper(async (req, res) => {
     const { name } = req.body;
     if (!name) return res.status(400).json({ error: "Name is required" });
@@ -14,6 +16,7 @@ const createRestaurant = asyncWrapper(async (req, res) => {
     return res.status(201).send();
 });
 
+// Retrieve a specific restaurant by its ID
 const getRestaurantById = asyncWrapper(async (req, res) => {
     const id = req.params.id;
     const restaurant = restaurantModel.getRestaurantById(id);
@@ -21,6 +24,7 @@ const getRestaurantById = asyncWrapper(async (req, res) => {
     return res.status(200).json(restaurant);
 });
 
+// Update an existing restaurant
 const updateRestaurant = asyncWrapper(async (req, res) => {
     const id = req.params.id;
     
@@ -34,6 +38,7 @@ const updateRestaurant = asyncWrapper(async (req, res) => {
     return res.status(204).send();
 });
 
+// Delete a restaurant by its ID
 const deleteRestaurant = asyncWrapper(async (req, res) => {
     const id = req.params.id;
     const deleted = restaurantModel.deleteRestaurant(id);

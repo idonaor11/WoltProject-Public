@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const { findUserByEmail, createUser, findUserById } = require('../models/userModel');
 const asyncWrapper = require('../utils/asyncWrapper');
 
+// Register a new user
 const register = asyncWrapper(async (req, res) => {
     const name = req.body.name;
     const email = req.body.email;
@@ -18,6 +19,7 @@ const register = asyncWrapper(async (req, res) => {
     return res.status(201).json(newUser); 
 });
 
+// Retrieve a user's profile by their ID
 const getUserProfile = asyncWrapper(async (req, res) => {
     const userId = req.params.userId;
     const user = findUserById(userId);
@@ -27,6 +29,7 @@ const getUserProfile = asyncWrapper(async (req, res) => {
     return res.status(200).json(user);
 });
 
+// Authenticate user and generate a JWT token
 const login = asyncWrapper(async (req, res) => {
     const email = req.body.email;
 
