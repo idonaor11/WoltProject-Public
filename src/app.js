@@ -5,6 +5,7 @@ const port = 3000;
 app.use(express.json());
 
 // import the routes
+const usersRoutes = require('./routes/usersRoutes'); 
 const restaurantsRoutes = require('./routes/restaurantsRoutes');
 const productsRoutes = require('./routes/productsRoutes');
 const ordersRoutes = require('./routes/ordersRoutes');
@@ -16,9 +17,9 @@ app.get('/api/test', (req, res) => {
 });
 
 // mount the routes on the app
+app.use('/api/users', usersRoutes); 
 app.use('/api/restaurants', restaurantsRoutes);
-// mount the products, orders and search routes on the app, you can change the path if you want
-app.use('/api/restaurants', productsRoutes);
+app.use('/api/products', productsRoutes); 
 app.use('/api/orders', ordersRoutes);
 app.use('/api/search', searchRoutes);
 

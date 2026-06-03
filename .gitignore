@@ -18,4 +18,8 @@ wolt_app
 runTests
 test_suite
 
+# Node
 node_modules/
+
+# Environment variables
+.env

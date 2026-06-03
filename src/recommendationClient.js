@@ -9,7 +9,7 @@ function reportProductView(productId,userId){
     //in order to send the command to the server, we need to create a socket client.
     const client = new net.Socket();
     //connect to the server
-    client.connect(12345, '127.0.0.1', () => {
+    client.connect(12345, 'wolt-server', () => {
       client.write(command);
        //close the connection
        client.end();
