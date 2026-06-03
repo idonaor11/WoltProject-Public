@@ -1,9 +1,8 @@
 const restaurantModel = require('../models/restaurantModel');
 const productModel = require('../models/productModel');
-
-const search = (req, res) => {
+const asyncWrapper = require('../utils/asyncWrapper');
+const search = asyncWrapper(async (req, res) => {
     const query = req.params.query.toLowerCase();
-    
     const restaurants = restaurantModel.getAllRestaurants(true);
     const products = productModel.getAllProducts(true);
     
@@ -17,12 +16,7 @@ const search = (req, res) => {
         (p.description && p.description.toLowerCase().includes(query))
     );
     
-    return res.status(200).json({
-        restaurants: matchedRestaurants,
-        products: matchedProducts
-    });
-};
+    return res.status(200).json({ restaurants: matchedRestaurants, products: matchedProducts });
+});
 
-module.exports = {
-    search
-};
+module.exports = { search };
