@@ -1,27 +1,5 @@
-const fs = require('fs');
-const path = './data/restaurants.json';
 const restaurant = [];
 let currentId = 1;
-
-const loadData = () => {
-    try {
-        if (fs.existsSync(path)) {
-            const data = fs.readFileSync(path, 'utf8');
-            restaurant = JSON.parse(data);
-            if (restaurant.length > 0) {
-                currentId = Math.max(...restaurant.map(r => r.id)) + 1;
-            }
-        }
-    } catch (error) {
-        console.error("Error loading restaurants data:", error);
-    }
-};
-
-const saveData = () => {
-    fs.writeFileSync(path, JSON.stringify(restaurant, null, 2));
-};
-
-loadData();
 
 const createRestaurant = (restaurantData) => {
     const newRestaurant = {
@@ -30,7 +8,6 @@ const createRestaurant = (restaurantData) => {
         ...restaurantData
     };
     restaurant.push(newRestaurant);
-    saveData();
     return newRestaurant;
 };
 

@@ -1,33 +1,7 @@
-const fs = require('fs');
-const path = './data/users.json';
 // array to store users in memory
 const users = [];
 
 let currentId = 1;
-
-// reload the data from the file to the in-memory array
-const loadData = () => {
-    try {
-        if (fs.existsSync(path)) {
-            const data = fs.readFileSync(path, 'utf8');
-            users = JSON.parse(data);
-            if (users.length > 0) {
-                currentId = Math.max(...users.map(u => u.id)) + 1;
-            }
-        }
-    } catch (error) {
-        console.error("Error loading users data:", error);
-    }
-};
-
-// save the in-memory array to the file
-const saveData = () => {
-    fs.writeFileSync(path, JSON.stringify(users, null, 2));
-};
-
-// load the data when the server starts
-loadData();
-
 // createuser to add a new user to the in-memory array and return the created user
 const createUser = (userData) => {
     const newUser = {
@@ -38,7 +12,7 @@ const createUser = (userData) => {
     
     // save the new user to the in-memory array
     users.push(newUser);
-    saveData();
+    
     //return the newly created user
     return newUser;
 };

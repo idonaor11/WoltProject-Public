@@ -1,27 +1,5 @@
-const fs = require('fs');
-const path = './data/products.json';
 const product = [];
 let currentId = 1;
-
-const loadData = () => {
-    try {
-        if (fs.existsSync(path)) {
-            const data = fs.readFileSync(path, 'utf8');
-            product = JSON.parse(data);
-            if (product.length > 0) {
-                currentId = Math.max(...product.map(p => p.id)) + 1;
-            }
-        }
-    } catch (error) {
-        console.error("Error loading products data:", error);
-    }
-};
-
-const saveData = () => {
-    fs.writeFileSync(path, JSON.stringify(product, null, 2));
-};
-
-loadData();
 
 const createProduct = (productData) => {
     const newProduct = {
@@ -30,7 +8,6 @@ const createProduct = (productData) => {
         ...productData
     };
     product.push(newProduct);
-    saveData();
     return newProduct;
 };
 
