@@ -1,5 +1,27 @@
+const fs = require('fs');
+const path = './data/orders.json';
 const order = [];
 let orderId = 1;
+
+const loadData = () => {
+    try {
+        if (fs.existsSync(path)) {
+            const data = fs.readFileSync(path, 'utf8');
+            order = JSON.parse(data);
+            if (order.length > 0) {
+                orderId = Math.max(...order.map(o => o.id)) + 1;
+            }
+        }
+    } catch (error) {
+        console.error("Error loading orders data:", error);
+    }
+};
+
+const saveData = () => {
+    fs.writeFileSync(path, JSON.stringify(order, null, 2));
+};
+
+loadData();
 
 // create a new order and add it to the order array, return the created order
 const createOrder = (orderData) => {
@@ -9,6 +31,7 @@ const createOrder = (orderData) => {
         ...orderData
     };
     order.push(newOrder);
+    saveData();
     return newOrder;
 };
 
