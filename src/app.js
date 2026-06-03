@@ -5,10 +5,10 @@ const port = 3000;
 app.use(express.json());
 
 // import the routes
-const restaurantsRoutes = require('./src/routes/restaurantsRoutes');
-const productsRoutes = require('./src/routes/productsRoutes');
-const ordersRoutes = require('./src/routes/ordersRoutes');
-const searchRoutes = require('./src/routes/searchRoutes');
+const restaurantsRoutes = require('./routes/restaurantsRoutes');
+const productsRoutes = require('./routes/productsRoutes');
+const ordersRoutes = require('./routes/ordersRoutes');
+const searchRoutes = require('./routes/searchRoutes');
 
 // route for testing the server connection, you can remove it later
 app.get('/api/test', (req, res) => {
