@@ -22,7 +22,7 @@ app.use('/api/products', productsRoutes);
 app.use('/api/orders', ordersRoutes);
 app.use('/api/search', searchRoutes);
 
-// --- ה-Middleware לטיפול ב-404 בפורמט JSON ---
+// Handle 404 errors for undefined routes
 app.use((req, res) => {
     res.status(404).json({ error: "Route not found" });
 });
