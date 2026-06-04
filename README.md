@@ -1,14 +1,14 @@
 # WoltProject
 
 About the Application:
-A C++ Client-Server product recommendation system operating over a TCP connection. 
-It suggests new items by looking at other users with similar tastes.
-The server handles logic and data persistence, while the Python 3 client transmits commands and displays responses.
+A RESTful Web Server for a food delivery platform, implemented using Node.js and Express. The system provides a backend interface for managing restaurants, product menus, user authentication, and order processing. The server handles logic and data persistence, following an MVC architecture, while clients interact with the system via HTTP requests.
 
 Technical Highlights:
-Architecture: Architecture: Designed with loose coupling using the Command Pattern to keep logic, I/O, and storage separate. Our Ex1 design kept the system Open for Extension and Closed for Modification. Changing command names (e.g., add to POST, recommend to GET), adding new commands (PATCH, DELETE), and switching I/O from the console to TCP sockets. The only modification to closed code was updating the Command interface to return a string instead of printing directly, making future output changes seamless. Furthermore, the stateless command design ensures that supporting multiple concurrent clients in the future will only require spawning threads and adding a mutex to the FileStorage, keeping the core logic completely closed to modification.
-Persistence: Saves data to the data/ folder and loads it automatically every time the program starts.
-TDD Approach: TDD: Built using Test-Driven Development with the gtest library.  
+Architecture: Designed with a modular MVC structure, ensuring separation of concerns between controllers, routes, and data models. Adheres to SOLID principles for maintainability and extensibility.
+
+Persistence: Manages system data in-memory, designed for high-performance retrieval and updates.
+
+Authentication: Secure endpoint access managed via JWT, ensuring authorized interaction with user profiles and order services. 
 
 How to Run:
 Prerequisites
@@ -17,10 +17,9 @@ Important: Docker must be **open and running** (Engine Running) before executing
 Running with Docker
 1. Build the Project: "docker-compose build"
 2. Start the Server: "docker-compose up wolt-server"
-3. Run the Client (in a new terminal): "python3 src/client.py 127.0.0.1 12345" 
-4. Run Unit Tests: "docker run --rm wolt-app ./build/runTests"
+3. Verify API: Send HTTP requests using curl to http://localhost:3000/api/ to interact with the server.
 
 ![Build](Images/build.png)
 ![Run](Images/run.png)
-![Test](Images/test1.png) , ![](Images/test2.png)
-![Commends and errors print](Images/commandsExemp.png) , ![](Images/errorHendle.png)
+![Test](Images/test.png) 
+![Commends and errors print](Images/example.png) , ![](Images/errorHendle.png)
