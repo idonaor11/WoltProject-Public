@@ -1,11 +1,13 @@
 const orderModel = require('../models/orderModel');
 const asyncWrapper = require('../utils/asyncWrapper');
 
+// Fetch all orders for the authenticated user
 const getUserOrders = asyncWrapper(async (req, res) => {
     const orders = orderModel.getOrdersByUserId(req.user.userId);
     return res.status(200).json(orders);
 });
 
+// Create a new order associated with the user
 const createOrder = asyncWrapper(async (req, res) => {
     const orderData = { ...req.body, userId: req.user.userId };
     const newOrder = orderModel.createOrder(orderData);
@@ -13,6 +15,7 @@ const createOrder = asyncWrapper(async (req, res) => {
     return res.status(201).send();
 });
 
+// Retrieve a specific order by its ID
 const getOrder = asyncWrapper(async (req, res) => {
     const id = req.params.id;
     const order = orderModel.getOrderById(id);
@@ -20,6 +23,7 @@ const getOrder = asyncWrapper(async (req, res) => {
     return res.status(200).json(order);
 });
 
+// Update an existing order
 const updateOrder = asyncWrapper(async (req, res) => {
     const id = req.params.id;
     const updated = orderModel.updateOrder(id, req.body);
@@ -27,6 +31,7 @@ const updateOrder = asyncWrapper(async (req, res) => {
     return res.status(204).send();
 });
 
+// Cancel an order by its ID
 const deleteOrder = asyncWrapper(async (req, res) => {
     const id = req.params.id;
     const deleted = orderModel.cancelOrder(id);
