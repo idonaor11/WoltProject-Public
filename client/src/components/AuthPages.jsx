@@ -1,15 +1,21 @@
 import React, { useState } from 'react';
+import { useHistory } from 'react-router-dom'; // 🚀 יבוא כלי הניווט הרשמי של גרסה 5
 import { useAuth } from '../context/AuthContext';
 
 const AuthPages = () => {
-    // 🔐 שליפת פונקציות הניהול המאובטחות מה-Context שלנו
     const { login, register } = useAuth();
+    const history = useHistory(); // 🚀 אתחול הניווט
     
     const [isRegister, setIsRegister] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [isOwner, setIsOwner] = useState(false); // Checkbox לתפקיד מנהל
-    const [userImage, setUserImage] = useState(''); // תמונת פרופיל
+    const [isOwner, setIsOwner] = useState(false); 
+    const [userImage, setUserImage] = useState(''); 
+    
+    // 📍 שדות להגדרת מיקום גיאוגרפי בפרופיל המשתמש
+    const [lat, setLat] = useState('32.0840'); // ברירת מחדל פתח תקווה
+    const [lon, setLon] = useState('34.8878');
+    
     const [message, setMessage] = useState('');
 
     const handleSubmit = (e) => {
@@ -21,12 +27,17 @@ const AuthPages = () => {
             return;
         }
 
-        // הגדרת התפקיד המבוקש על פי ה-Checkbox במסך
         const role = isOwner ? 'owner' : 'customer';
 
         if (isRegister) {
-            // 📝 1. שלב הרישום: שומרים את המשתמש והתפקיד האמיתי שלו ב-LocalStorage
-            const success = register(email, password, role);
+            // 📝 בניית אובייקט מיקום מהקלט של המשתמש
+            const userLocation = {
+                latitude: parseFloat(lat) || 32.0840,
+                longitude: parseFloat(lon) || 34.8878
+            };
+
+            // מעבירים ל-register גם את המיקום והתמונה שבחר
+            const success = register(email, password, role, userImage, userLocation);
             
             if (success) {
                 setMessage('🎉 Registration successful! Switching to login...');
@@ -39,19 +50,26 @@ const AuthPages = () => {
                 setMessage('❌ Registration failed. Email might be taken.');
             }
         } else {
-            // 🔐 2. שלב ההתחברות: מעבירים את הנתונים ל-Context שמבצע אימות אבטחה קשוח
+            // 🔐 שלב ההתחברות: מעבירים את הנתונים ל-Context
             const success = login(email, password, role);
             
-            if (!success) {
+            if (success) {
+                // 🚀 תיקון הבאג: ניווט כפוי באמצעות ה-Router כדי לרענן את ה-HomeScreen לפי ה-Role החדש
+                if (role === 'owner') {
+                    history.push('/manager');
+                } else {
+                    history.push('/');
+                }
+            } else {
                 setMessage('❌ Login failed. Invalid credentials or unauthorized role.');
             }
         }
     };
 
     return (
-        <div style={{ maxWidth: '400px', margin: '100px auto', padding: '30px', border: '1px solid #ddd', borderRadius: '12px', boxShadow: '0 4px 15px rgba(0,0,0,0.05)', backgroundColor: '#fff', fontFamily: 'sans-serif' }}>
+        <div style={{ maxWidth: '400px', margin: '60px auto', padding: '30px', border: '1px solid #ddd', borderRadius: '12px', boxShadow: '0 4px 15px rgba(0,0,0,0.05)', backgroundColor: '#fff', fontFamily: 'sans-serif' }}>
             <div style={{ textAlign: 'center', backgroundColor: '#ffeeba', color: '#856404', padding: '5px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', marginBottom: '15px' }}>
-                ⚠️ Local Offline Simulation Mode (Enforced Security)
+                ⚠️ Local Offline Simulation Mode (Enforced Geolocation)
             </div>
             
             <h2 style={{ textAlign: 'center', color: '#00a3c4', marginBottom: '20px' }}>
@@ -69,11 +87,26 @@ const AuthPages = () => {
                     <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" style={inputStyle} required />
                 </div>
 
+                {/* ✨ שדות שמופיעים אך ורק ברישום חשבון חדש */}
                 {isRegister && (
-                    <div>
-                        <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px' }}>Avatar Image URL (Optional)</label>
-                        <input type="text" value={userImage} onChange={(e) => setUserImage(e.target.value)} placeholder="https://..." style={inputStyle} />
-                    </div>
+                    <>
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px' }}>Avatar Image URL (Optional)</label>
+                            <input type="text" value={userImage} onChange={(e) => setUserImage(e.target.value)} placeholder="https://..." style={inputStyle} />
+                        </div>
+
+                        {/* 📍 שדות קלט של קואורדינטות לפרופיל */}
+                        <div style={{ display: 'flex', gap: '10px' }}>
+                            <div style={{ flex: 1 }}>
+                                <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '12px' }}>Profile Latitude</label>
+                                <input type="number" step="0.0001" value={lat} onChange={(e) => setLat(e.target.value)} style={inputStyle} required />
+                            </div>
+                            <div style={{ flex: 1 }}>
+                                <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '12px' }}>Profile Longitude</label>
+                                <input type="number" step="0.0001" value={lon} onChange={(e) => setLon(e.target.value)} style={inputStyle} required />
+                            </div>
+                        </div>
+                    </>
                 )}
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '5px', padding: '10px 5px', backgroundColor: '#f9f9f9', borderRadius: '6px' }}>

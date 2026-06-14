@@ -7,8 +7,6 @@ import ManagerConsole from './ManagerConsole';
 import RestaurantMenuManager from './RestaurantMenuManager';
 import CustomerMenuView from './CustomerMenuView';
 
-const MOCK_USER_LOCATION = { latitude: 32.0840, longitude: 34.8878 };
-
 const FALLBACK_RESTAURANTS = [
     { id: '1', name: 'Burgers & Co', foodType: 'American, Burgers', latitude: 32.0865, longitude: 34.8890, image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500', ownerEmail: 'admin@wolt.com' },
     { id: '2', name: 'Sushi Express', foodType: 'Asian, Sushi', latitude: 32.0780, longitude: 34.7741, image: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=500', ownerEmail: 'admin@wolt.com' }
@@ -24,7 +22,7 @@ const getDistance = (lat1, lon1, lat2, lon2) => {
 };
 
 const HomeScreen = ({ defaultView }) => {
-    const { user, logout } = useAuth();
+    const { user, logout, loading: authLoading } = useAuth();
     const history = useHistory(); // 🚀 שימוש בכלי ה-Router לשינוי ה-URL בדפדפן
     
     const [restaurants, setRestaurants] = useState([]);
@@ -34,6 +32,21 @@ const HomeScreen = ({ defaultView }) => {
     const [selectedRestaurantForMenu, setSelectedRestaurantForMenu] = useState(null);
     const [orders, setOrders] = useState([]);
     const [selectedOrderDetails, setSelectedOrderDetails] = useState(null);
+
+    // 🔐 הגנת ראוטינג 1: אם המשתמש לא מחובר, זורקים אותו מיד למסך הלוגין
+    useEffect(() => {
+        if (!authLoading && !user) {
+            history.push('/login');
+        }
+    }, [user, authLoading, history]);
+
+    // 🛡️ הגנת ראוטינג 2 (התיקון החדש): אם הוא התחבר כ-customer אבל מנסה לגשת לניהול - נחסום אותו אקטיבית!
+    useEffect(() => {
+        if (user && user.role !== 'owner' && (viewMode === 'manager_list' || viewMode === 'manager_add')) {
+            setViewMode('customer');
+            history.push('/');
+        }
+    }, [user, viewMode, history]);
 
     // סנכרון התצוגה הפנימית לפי מה שה-Router מכתיב מה-URL
     useEffect(() => {
@@ -69,29 +82,38 @@ const HomeScreen = ({ defaultView }) => {
         }
     }, [viewMode, user]);
 
-    // ✨ תיקון באג 2: יצירת מסעדה מעדכנת את הסטייט והתצוגה הפנימית ומנווטת רשמית
+    // ✨ יצירת מסעדה מעדכנת את הסטייט והתצוגה הפנימית ומנווטת רשמית
     const handleRestaurantAdded = (newRest) => {
         const newItemWithOwner = { ...newRest, ownerEmail: user?.email };
         const updated = [newItemWithOwner, ...restaurants];
         setRestaurants(updated);
         localStorage.setItem('wolt_local_data', JSON.stringify(updated));
         
-        // מעדכנים קודם את הסטייט הפנימי שיציג את הרשימה, ואז דוחפים ל-Router
         setViewMode('manager_list');
         history.push('/manager'); 
     };
 
+    // 📍 שליפת מיקום המשתמש הנוכחי מתוך הפרופיל שלו או פולבק בטוח למניעת קריסה
+    const userLocation = user?.location || { latitude: 32.0840, longitude: 34.8878 };
+
     const processedRestaurants = restaurants
         .filter(r => (r.name?.toLowerCase().includes(searchTerm.toLowerCase()) || r.foodType?.toLowerCase().includes(searchTerm.toLowerCase())))
-        .sort((a, b) => getDistance(MOCK_USER_LOCATION.latitude, MOCK_USER_LOCATION.longitude, a.latitude, a.longitude) - getDistance(MOCK_USER_LOCATION.latitude, MOCK_USER_LOCATION.longitude, b.latitude, b.longitude));
+        // 🛡️ המיון מתבצע כעת רשמית ורק על בסיס ה-location של המשתמש מהפרופיל
+        .sort((a, b) => getDistance(userLocation.latitude, userLocation.longitude, a.latitude, a.longitude) - getDistance(userLocation.latitude, userLocation.longitude, b.latitude, b.longitude));
 
     const myRestaurants = restaurants.filter(r => r.ownerEmail === user?.email);
 
-    if (loading) return <div style={{ textAlign: 'center', marginTop: '50px' }}><h3>Loading...</h3></div>;
+    if (loading || authLoading) return <div style={{ textAlign: 'center', marginTop: '50px' }}><h3>Loading...</h3></div>;
 
+    // 🛡️ חסימה ברמת הרינדור של תפריט ניהול: אם משתמש שאינו מנהל מנסה לערוך, נחזיר אותו מיד למסך הבית
     if (selectedRestaurantForMenu) {
         if (selectedRestaurantForMenu.isCustomerView) {
             return <CustomerMenuView restaurant={selectedRestaurantForMenu} onBack={() => setSelectedRestaurantForMenu(null)} />;
+        }
+        // אם זה ניסיון כניסה למסך ניהול תפריט אבל המשתמש אינו owner - נחסום אותו כאן
+        if (user?.role !== 'owner') {
+            setSelectedRestaurantForMenu(null);
+            return null;
         }
         return <RestaurantMenuManager restaurant={selectedRestaurantForMenu} onBack={() => setSelectedRestaurantForMenu(null)} />;
     }
@@ -183,7 +205,6 @@ const HomeScreen = ({ defaultView }) => {
                     </div>
                 ) : viewMode === 'manager_add' ? (
                     <div>
-                        {/* ✨ תיקון באג 1: כפתור ה-Cancel מעדכן כעת גם את הסטייט וגם את ה-URL בצורה נכונה */}
                         <button onClick={() => { setViewMode('manager_list'); history.push('/manager'); }} style={{ marginBottom: '15px', padding: '8px 12px', cursor: 'pointer', borderRadius: '5px', border: '1px solid #ccc', backgroundColor: '#fff', fontWeight: 'bold' }}>⬅️ Cancel & Go Back</button>
                         <ManagerConsole onRestaurantAdded={handleRestaurantAdded} />
                     </div>
@@ -196,7 +217,7 @@ const HomeScreen = ({ defaultView }) => {
                                 <RestaurantCard 
                                     key={restaurant.id} 
                                     restaurant={restaurant} 
-                                    userLocation={MOCK_USER_LOCATION} 
+                                    userLocation={userLocation} // 📍 שימוש במיקום הדינמי מהפרופיל
                                     onClickMenu={() => setSelectedRestaurantForMenu({ ...restaurant, isCustomerView: true })} 
                                 />
                             ))}
