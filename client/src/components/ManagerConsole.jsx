@@ -14,23 +14,22 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
             return;
         }
 
-        // בניית אובייקט המסעדה בצורה פשוטה ומקומית
+        // building a new restaurant object with the provided details
         const newRestaurant = {
-            id: Date.now().toString(), // מזהה ייחודי זמני
+            id: Date.now().toString(), // initializing a unique ID based on timestamp
             name: name,
             foodType: foodType,
             latitude: parseFloat(lat),
             longitude: parseFloat(lng),
-            // שימוש בתמונת בורגר גנרית קיימת שלא חוסמת את הדפדפן
+           // using a placeholder image for demonstration purposes
             image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500'
         };
 
-        // מעבירים ישירות למסך הבית ללא שום בקשת fetch לשרת
         if (onRestaurantAdded) {
             onRestaurantAdded(newRestaurant);
         }
 
-        // איפוס שדות
+        // resetting the form fields after submission
         setName('');
         setFoodType('');
         setLat('');
