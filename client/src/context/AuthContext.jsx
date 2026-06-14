@@ -25,9 +25,9 @@ export const AuthProvider = ({ children }) => {
                 
                 setUser({
                     email: payload.email,
-                    role: payload.role, // 'customer' או 'owner' לפי האפיון
+                    role: payload.role, // 🔐 יקרא ישירות את התפקיד שנשתל בזמן הלוגין (owner או customer)
                     image: payload.image || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
-                    location: payload.location || { latitude: 32.0840, longitude: 34.8878 }
+                    location: payload.location
                 });
             } catch (e) {
                 console.error("Invalid token", e);
@@ -39,12 +39,9 @@ export const AuthProvider = ({ children }) => {
         setLoading(false);
     }, [token]);
 
-    // 🔐 פונקציית התחברות משופרת ומאובטחת המונעת התחזות
+    // 🔐 פונקציית התחברות משופרת ומאובטחת המונעת התחזות ומאפשרת תפקיד מוגבל
     const login = (email, password, requestedRole) => {
-        // 1. שליפת רשימת המשתמשים שנרשמו אצלנו במחשב
         const registeredUsers = JSON.parse(localStorage.getItem('wolt_registered_users') || '[]');
-        
-        // 2. חיפוש המשתמש האמיתי במערכת
         const foundUser = registeredUsers.find(u => u.email?.toLowerCase() === email?.toLowerCase());
 
         if (!foundUser) {
@@ -57,18 +54,21 @@ export const AuthProvider = ({ children }) => {
             return false;
         }
 
-        // 3. 🛡️ חסימת התחזות: בודקים האם הוא מנסה להתחבר כמנהל למרות שהוא נרשם כלקוח
+        // 🛡️ חסימה 1: לקוח רגיל שמנסה להתחזות למנהל במסך
         if (requestedRole === 'owner' && foundUser.role !== 'owner') {
             alert("❌ גישה נדחתה: משתמש זה רשום כקוח ואינו מורשה להתחבר כמנהל מסעדה!");
             return false;
         }
 
-        // 4. הכל תקין! מייצרים טוקן רשמי המבוסס אך ורק על ה-role האמיתי שלו מהרישום
+        // 🛡️ חסימה 2: מנהל שבחר להתחבר כמשתמש רגיל (בלי לסמן את ה-Checkbox)
+        // אנחנו קובעים את התפקיד בטוקן לפי מה שהוא ביקש במסך ההתחברות!
+        const finalRole = requestedRole === 'customer' ? 'customer' : foundUser.role;
+
         const tokenPayload = {
             email: foundUser.email,
-            role: foundUser.role, // התפקיד האמיתי מה-DB המקומי
+            role: finalRole, // 🔐 שתילת התפקיד הזמני בתוך הטוקן עצמו!
             image: foundUser.image,
-            location: { latitude: 32.0840, longitude: 34.8878 }
+            location: foundUser.location || { latitude: 32.0840, longitude: 34.8878 }
         };
 
         const generatedToken = generateMockJWT(tokenPayload);
@@ -78,10 +78,9 @@ export const AuthProvider = ({ children }) => {
     };
 
     // 📝 פונקציית רישום רשמית השומרת את המשתמש עם התפקיד שלו
-    const register = (email, password, role) => {
+    const register = (email, password, role, image, location) => {
         const registeredUsers = JSON.parse(localStorage.getItem('wolt_registered_users') || '[]');
         
-        // בדיקה שהמייל לא תפוס כבר
         if (registeredUsers.some(u => u.email?.toLowerCase() === email?.toLowerCase())) {
             alert("משתמש עם אימייל זה כבר קיים במערכת!");
             return false;
@@ -90,7 +89,9 @@ export const AuthProvider = ({ children }) => {
         const newUser = {
             email,
             password,
-            role // 'customer' או 'owner'
+            role, // השמירה המקורית ב-DB ('customer' או 'owner')
+            image: image || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
+            location: location || { latitude: 32.0840, longitude: 34.8878 }
         };
 
         registeredUsers.push(newUser);
