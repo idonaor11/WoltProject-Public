@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '../context/AuthContext'; // 🔐 חיבור ל-Context כדי לקבל את פרטי המשתמש
 
 const CustomerMenuView = ({ restaurant, onBack }) => {
+    const { user } = useAuth(); // 🔐 שליפת המשתמש המחובר הנוכחי
     const [products, setProducts] = useState([]);
     const [cart, setCart] = useState({}); // מבנה של: { [productId]: quantity }
 
-    // 📥 טעינת התפריט המעודכן של המסעדה הזו (זהה למה שהמנהל רואה ומעדכן)
+    // 📥 טעינת התפריט המעודכן של המסעדה
     useEffect(() => {
         const localMenus = localStorage.getItem('wolt_local_menus');
         if (localMenus) {
@@ -38,6 +40,7 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
             if (updated[productId] === 1) {
                 delete updated[productId]; // אם יורד ל-0, מוחקים מהסל
             } else {
+                updated[updated[productId]] -= 1;
                 updated[productId] -= 1;
             }
             return updated;
@@ -52,9 +55,14 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
         }, 0);
     };
 
-    // 🚀 פונקציית צ'קאאוט מעודכנת השומרת להיסטוריית ההזמנות
+    // 🚀 פונקציית צ'קאאוט השומרת להיסטוריית ההזמנות עם מייל המשתמש
     const handleCheckout = () => {
-        // 1. פילטור ואיסוף המוצרים שנרכשו בפועל מתוך העגלה
+        if (!user) {
+            alert("Please log in to place an order");
+            return;
+        }
+
+        // פילטור ואיסוף המוצרים שנרכשו בפועל מתוך העגלה
         const itemsOrdered = products
             .filter(product => cart[product.id] > 0)
             .map(product => ({
@@ -64,28 +72,27 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
                 quantity: cart[product.id]
             }));
 
-        // ליתר ביטחון, אם העגלה ריקה בצורה כלשהי - לא נמשיך
         if (itemsOrdered.length === 0) return;
 
-        // 2. בניית אובייקט ההזמנה המלא בהתאם לאפיון
+        // בניית אובייקט ההזמנה המלא
         const newOrder = {
             id: 'ord_' + Date.now().toString(),
             restaurantName: restaurant.name,
-            date: new Date().toLocaleString('he-IL'), // פורמט תאריך ושעה מקומי בישראל
+            date: new Date().toLocaleString('he-IL'), 
             total: calculateTotal(),
-            items: itemsOrdered
+            items: itemsOrdered,
+            userEmail: user.email // 🔐 הצמדת המייל של המשתמש שביצע את ההזמנה
         };
 
-        // 3. שליפה, דחיפה ושמירה מחדש במערך ההיסטוריה ב-localStorage
+        // שליפה, דחיפה ושמירה מחדש במערך ההיסטוריה ב-localStorage
         const localHistory = localStorage.getItem('wolt_order_history');
         const orderHistory = localHistory ? JSON.parse(localHistory) : [];
-        orderHistory.unshift(newOrder); // הזמנה אחרונה תופיע תמיד ראשונה ברשימה
+        orderHistory.unshift(newOrder); 
         localStorage.setItem('wolt_order_history', JSON.stringify(orderHistory));
 
-        // 4. הודעת חיווי ואיפוס ה-State
         alert(`🎉 Purchase Successful! Total Paid: ₪${newOrder.total}\nYour order has been saved to your history.`);
-        setCart({}); // איפוס העגלה הנוכחית
-        onBack();    // ניווט אוטומטי חזרה למסך הבית
+        setCart({}); 
+        onBack();    
     };
 
     const totalAmount = calculateTotal();
@@ -113,7 +120,6 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
                                     <span style={{ color: '#00a3c4', fontWeight: 'bold' }}>₪{product.price}</span>
                                 </div>
                                 
-                                {/* כפתורי ניהול כמויות פלוס ומינוס לכל מנה */}
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                                     {currentQty > 0 && (
                                         <>

@@ -53,19 +53,32 @@ const HomeScreen = ({ defaultView }) => {
         setLoading(false);
     }, []);
 
+    // 🔐 טעינת היסטוריה מסוננת ומאובטחת לפי היוזר המחובר
     useEffect(() => {
-        if (viewMode === 'order_history') {
+        if (viewMode === 'order_history' && user) {
             const localHistory = localStorage.getItem('wolt_order_history');
-            setOrders(localHistory ? JSON.parse(localHistory) : []);
+            if (localHistory) {
+                const allOrders = JSON.parse(localHistory);
+                const myPrivateOrders = allOrders.filter(order => order.userEmail === user.email);
+                setOrders(myPrivateOrders);
+            } else {
+                setOrders([]);
+            }
+        } else if (!user) {
+            setOrders([]); 
         }
-    }, [viewMode]);
+    }, [viewMode, user]);
 
+    // ✨ תיקון באג 2: יצירת מסעדה מעדכנת את הסטייט והתצוגה הפנימית ומנווטת רשמית
     const handleRestaurantAdded = (newRest) => {
         const newItemWithOwner = { ...newRest, ownerEmail: user?.email };
         const updated = [newItemWithOwner, ...restaurants];
         setRestaurants(updated);
         localStorage.setItem('wolt_local_data', JSON.stringify(updated));
-        history.push('/manager'); // ניווט רשמי דרך הכתובת לקונסולת הניהול
+        
+        // מעדכנים קודם את הסטייט הפנימי שיציג את הרשימה, ואז דוחפים ל-Router
+        setViewMode('manager_list');
+        history.push('/manager'); 
     };
 
     const processedRestaurants = restaurants
@@ -96,19 +109,18 @@ const HomeScreen = ({ defaultView }) => {
                             <div style={{ fontSize: '12px', color: user.role === 'owner' ? '#da291c' : '#666', fontWeight: 'bold' }}>Role: {user.role}</div>
                         </div>
                     </div>
-                    {/* התנתקות רשמית שזורקת לדף הלוגין ומשנה כתובת */}
                     <button onClick={() => { logout(); history.push('/login'); }} style={{ padding: '6px 12px', backgroundColor: '#6c757d', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '13px' }}>🚪 Log Out</button>
                 </div>
             )}
 
             <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
                 
-                {/* 🚀 סרגל הניווט החדש שמשנה את הכתובת בדפדפן בלייב וללא רפרוש */}
+                {/* 🚀 סרגל הניווט העליון */}
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '15px', marginBottom: '30px' }}>
-                    <button onClick={() => { history.push('/'); setSelectedOrderDetails(null); }} style={{ ...navBtnStyle, backgroundColor: viewMode === 'customer' ? '#00a3c4' : '#fff', color: viewMode === 'customer' ? 'white' : '#333' }}>🛍️ Restaurants Market</button>
-                    <button onClick={() => { history.push('/history'); }} style={{ ...navBtnStyle, backgroundColor: viewMode === 'order_history' ? '#00a3c4' : '#fff', color: viewMode === 'order_history' ? 'white' : '#333' }}>📜 My Order History</button>
+                    <button onClick={() => { setViewMode('customer'); history.push('/'); setSelectedOrderDetails(null); }} style={{ ...navBtnStyle, backgroundColor: viewMode === 'customer' ? '#00a3c4' : '#fff', color: viewMode === 'customer' ? 'white' : '#333' }}>🛍️ Restaurants Market</button>
+                    <button onClick={() => { setViewMode('order_history'); history.push('/history'); }} style={{ ...navBtnStyle, backgroundColor: viewMode === 'order_history' ? '#00a3c4' : '#fff', color: viewMode === 'order_history' ? 'white' : '#333' }}>📜 My Order History</button>
                     {user && user.role === 'owner' && (
-                        <button onClick={() => { history.push('/manager'); setSelectedOrderDetails(null); }} style={{ ...navBtnStyle, backgroundColor: viewMode === 'manager_list' || viewMode === 'manager_add' ? '#333' : '#fff', color: viewMode === 'manager_list' || viewMode === 'manager_add' ? 'white' : '#333' }}>⚙️ Management Console</button>
+                        <button onClick={() => { setViewMode('manager_list'); history.push('/manager'); setSelectedOrderDetails(null); }} style={{ ...navBtnStyle, backgroundColor: viewMode === 'manager_list' || viewMode === 'manager_add' ? '#333' : '#fff', color: viewMode === 'manager_list' || viewMode === 'manager_add' ? 'white' : '#333' }}>⚙️ Management Console</button>
                     )}
                 </div>
 
@@ -171,12 +183,12 @@ const HomeScreen = ({ defaultView }) => {
                     </div>
                 ) : viewMode === 'manager_add' ? (
                     <div>
-                        <button onClick={() => history.push('/manager')} style={{ marginBottom: '15px', padding: '8px 12px', cursor: 'pointer', borderRadius: '5px', border: '1px solid #ccc', backgroundColor: '#fff' }}>⬅️ Cancel & Go Back</button>
+                        {/* ✨ תיקון באג 1: כפתור ה-Cancel מעדכן כעת גם את הסטייט וגם את ה-URL בצורה נכונה */}
+                        <button onClick={() => { setViewMode('manager_list'); history.push('/manager'); }} style={{ marginBottom: '15px', padding: '8px 12px', cursor: 'pointer', borderRadius: '5px', border: '1px solid #ccc', backgroundColor: '#fff', fontWeight: 'bold' }}>⬅️ Cancel & Go Back</button>
                         <ManagerConsole onRestaurantAdded={handleRestaurantAdded} />
                     </div>
                 ) : (
                     <>
-                        {/* 🛍️ תצוגת הלקוח נקייה לחלוטין וללא שגיאות סינטקס */}
                         <SearchBar searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
                         <h2>Nearby Restaurants</h2>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '25px', marginTop: '20px' }}>
