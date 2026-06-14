@@ -1,0 +1,126 @@
+import React, { useState, useEffect } from 'react';
+
+const RestaurantMenuManager = ({ restaurant, onBack }) => {
+    const [products, setProducts] = useState([]);
+    const [newName, setNewName] = useState('');
+    const [newPrice, setNewPrice] = useState('');
+    const [showForm, setShowForm] = useState(false);
+
+    // 📥 טעינת המנות הספציפיות של המסעדה הזו מתוך ה-localStorage
+    useEffect(() => {
+        const localMenus = localStorage.getItem('wolt_local_menus');
+        if (localMenus) {
+            const allMenus = JSON.parse(localMenus);
+            // אם קיימות מנות למסעדה הזו - נטען אותן, אחרת נתחיל ממערך ריק
+            if (allMenus[restaurant.id]) {
+                setProducts(allMenus[restaurant.id]);
+                return;
+            }
+        }
+        
+        // מנות ברירת מחדל ראשוניות לסימולציה אם התפריט ריק לגמרי בפעם הראשונה
+        const defaultProducts = [
+            { id: 'p1', name: 'Standard Margherita', price: 45 },
+            { id: 'p2', name: 'Garlic Bread Sticks', price: 22 }
+        ];
+        setProducts(defaultProducts);
+        
+        // שמירה ראשונית
+        const allMenus = localMenus ? JSON.parse(localMenus) : {};
+        allMenus[restaurant.id] = defaultProducts;
+        localStorage.setItem('wolt_local_menus', JSON.stringify(allMenus));
+    }, [restaurant.id]);
+
+    // 📤 פונקציית הוספת מוצר ושמירה חסינת באגים
+    const handleAddProduct = (e) => {
+        e.preventDefault();
+        if (!newName || !newPrice) return;
+
+        const newProduct = {
+            id: Date.now().toString(),
+            name: newName,
+            price: parseFloat(newPrice)
+        };
+
+        const updatedProducts = [...products, newProduct];
+        setProducts(updatedProducts);
+
+        // עדכון ה-localStorage המרכזי של התפריטים
+        const localMenus = localStorage.getItem('wolt_local_menus');
+        const allMenus = localMenus ? JSON.parse(localMenus) : {};
+        allMenus[restaurant.id] = updatedProducts;
+        localStorage.setItem('wolt_local_menus', JSON.stringify(allMenus));
+
+        // איפוס שדות הטופס
+        setNewName('');
+        setNewPrice('');
+        setShowForm(false);
+    };
+
+    return (
+        <div style={{ padding: '20px', maxWidth: '600px', margin: '0 auto', fontFamily: 'sans-serif' }}>
+            <button onClick={onBack} style={{ marginBottom: '20px', padding: '8px 15px', cursor: 'pointer', borderRadius: '20px', border: '1px solid #ccc', backgroundColor: '#fff', fontWeight: 'bold' }}>
+                ⬅️ Back to My Restaurants
+            </button>
+            
+            <div style={{ backgroundColor: '#fff', border: '1px solid #ddd', borderRadius: '12px', padding: '20px', boxShadow: '0 4px 10px rgba(0,0,0,0.05)' }}>
+                <h2 style={{ color: '#da291c', margin: '0 0 5px 0' }}>Manage Menu: {restaurant.name}</h2>
+                <p style={{ color: '#666', margin: '0 0 20px 0' }}>Category: <b>{restaurant.foodType}</b></p>
+
+                <div style={{ marginTop: '20px', borderTop: '2px solid #eee', paddingTop: '15px' }}>
+                    <h3 style={{ marginBottom: '15px', color: '#333' }}>Current Menu Items ({products.length})</h3>
+                    {products.length === 0 ? (
+                        <p style={{ color: '#999', italic: 'true' }}>No products added to this menu yet.</p>
+                    ) : (
+                        <ul style={{ listStyleType: 'none', padding: 0, margin: 0 }}>
+                            {products.map(product => (
+                                <li key={product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #eee' }}>
+                                    <span style={{ fontWeight: 'bold', color: '#444' }}>{product.name}</span>
+                                    <span style={{ color: '#00a3c4', fontWeight: 'bold', fontSize: '16px' }}>₪{product.price}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+
+                {!showForm ? (
+                    <button onClick={() => setShowForm(true)} style={{ marginTop: '25px', width: '100%', padding: '12px', backgroundColor: '#00a3c4', color: 'white', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '15px' }}>
+                        ➕ Add New Product to Menu
+                    </button>
+                ) : (
+                    <form onSubmit={handleAddProduct} style={{ marginTop: '25px', display: 'flex', flexDirection: 'column', gap: '15px', padding: '15px', border: '1px solid #00a3c4', borderRadius: '8px', backgroundColor: '#f4fbfd' }}>
+                        <h4 style={{ margin: '0 0 5px 0', color: '#00a3c4' }}>New Product Details</h4>
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '13px' }}>Product Name</label>
+                            <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g., Special Garlic Pizza" style={inputStyle} required />
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '13px' }}>Price (₪)</label>
+                            <input type="number" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} placeholder="e.g., 60" style={inputStyle} required />
+                        </div>
+                        <div style={{ display: 'flex', gap: '10px', marginTop: '5px' }}>
+                            <button type="submit" style={{ flex: 1, padding: '10px', backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>
+                                Save Product
+                            </button>
+                            <button type="button" onClick={() => setShowForm(false)} style={{ flex: 1, padding: '10px', backgroundColor: '#6c757d', color: 'white', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                )}
+            </div>
+        </div>
+    );
+};
+
+const inputStyle = {
+    width: '100%',
+    padding: '10px',
+    border: '1px solid #ccc',
+    borderRadius: '6px',
+    boxSizing: 'border-box',
+    outline: 'none',
+    backgroundColor: '#fff'
+};
+
+export default RestaurantMenuManager;
