@@ -37,27 +37,27 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
     };
 
     return (
-        <div style={{ maxWidth: '500px', margin: '30px auto', padding: '25px', border: '1px solid #ddd', borderRadius: '12px', boxShadow: '0 4px 10px rgba(0,0,0,0.05)', backgroundColor: '#fff', fontFamily: 'sans-serif' }}>
+        <div style={{ maxWidth: '500px', margin: '30px auto', padding: '25px', border: '1px solid var(--border-color)', borderRadius: '12px', boxShadow: '0 4px 10px rgba(0,0,0,0.05)', backgroundColor: 'var(--card-bg)', fontFamily: 'sans-serif' }}>
             <h3 style={{ color: '#da291c', marginTop: 0, textAlign: 'center' }}>Add New Restaurant (Local Mode)</h3>
-            
+
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                 <div>
-                    <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px' }}>Restaurant Name *</label>
+                    <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px', color: 'var(--text-color)' }}>Restaurant Name *</label>
                     <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g., Pizza Ilay" style={inputStyle} required />
                 </div>
 
                 <div>
-                    <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px' }}>Cuisine Type *</label>
+                    <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px', color: 'var(--text-color)' }}>Cuisine Type *</label>
                     <input type="text" value={foodType} onChange={(e) => setFoodType(e.target.value)} placeholder="e.g., Pizza, Italian" style={inputStyle} required />
                 </div>
 
                 <div style={{ display: 'flex', gap: '10px' }}>
                     <div style={{ flex: 1 }}>
-                        <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px' }}>Latitude *</label>
+                        <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px', color: 'var(--text-color)' }}>Latitude *</label>
                         <input type="number" step="any" value={lat} onChange={(e) => setLat(e.target.value)} placeholder="32.0845" style={inputStyle} required />
                     </div>
                     <div style={{ flex: 1 }}>
-                        <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px' }}>Longitude *</label>
+                        <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px', color: 'var(--text-color)' }}>Longitude *</label>
                         <input type="number" step="any" value={lng} onChange={(e) => setLng(e.target.value)} placeholder="34.8885" style={inputStyle} required />
                     </div>
                 </div>
@@ -70,6 +70,16 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
     );
 };
 
-const inputStyle = { width: '100%', padding: '10px', border: '1px solid #ccc', borderRadius: '6px', boxSizing: 'border-box', outline: 'none' };
+const inputStyle = {
+    width: '100%',
+    padding: '10px',
+    border: '1px solid var(--border-color)',
+    borderRadius: '6px',
+    boxSizing: 'border-box',
+    outline: 'none',
+    backgroundColor: 'var(--card-bg)',
+    color: 'var(--text-color)',
+};
+
 
 export default ManagerConsole;

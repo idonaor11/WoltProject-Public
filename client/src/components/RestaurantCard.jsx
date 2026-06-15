@@ -25,29 +25,71 @@ const RestaurantCard = ({ restaurant, userLocation, onClickMenu }) => {
     );
 
     return (
-        <div style={{ border: '1px solid #ccc', borderRadius: '8px', padding: '15px', boxShadow: '0 2px 5px rgba(0,0,0,0.1)', backgroundColor: '#fff' }}>
-            <img 
-                src={restaurant.image || 'https://via.placeholder.com/300x180?text=Wolt+Restaurant'} 
-                alt={restaurant.name}
-                style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: '4px' }}
-            />
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px' }}>
-                <h4 style={{ margin: 0 }}>{restaurant.name}</h4>
+        <div style={{
+            background: 'var(--card-bg)',
+            border: '1px solid var(--border-color)',
+            borderRadius: 'var(--radius-lg)',
+            overflow: 'hidden',
+            boxShadow: 'var(--shadow-sm)',
+            transition: 'transform 0.22s ease, box-shadow 0.22s ease',
+        }}
+            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-5px)'; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; }}
+            onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'var(--shadow-sm)'; }}
+        >
+            <div style={{ position: 'relative', height: '160px', overflow: 'hidden' }}>
+                <img
+                    src={restaurant.image || 'https://via.placeholder.com/300x180?text=Restaurant'}
+                    alt={restaurant.name}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
                 {distance && (
-                    <span style={{ background: '#007bff', color: 'white', padding: '2px 6px', borderRadius: '4px', fontSize: '12px', marginLeft: 'auto', fontWeight: 'bold' }}>
-                        {distance} km away
+                    <span style={{
+                        position: 'absolute', top: '12px', right: '12px',
+                        background: 'var(--brand, #009de0)', color: 'white',
+                        fontFamily: 'Nunito, sans-serif',
+                        fontWeight: 700, fontSize: '12px',
+                        padding: '4px 12px', borderRadius: '999px',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+                    }}>
+                        📍 {distance} km
                     </span>
                 )}
             </div>
-            <p style={{ color: '#666', fontSize: '14px', marginTop: '5px', marginBottom: '15px' }}>{restaurant.foodType || 'Various Dishes'}</p>
-            
-            {/* 🚀 חיברנו את פונקציית הניווט לתפריט הלקוח */}
-            <button 
-                onClick={onClickMenu}
-                style={{ width: '100%', padding: '8px', background: 'none', border: '1px solid #da291c', color: '#da291c', fontWeight: 'bold', borderRadius: '4px', cursor: 'pointer', transition: 'all 0.2s' }}
-            >
-                View Menu
-            </button>
+
+            <div style={{ padding: '16px' }}>
+                <h4 style={{
+                    margin: '0 0 4px 0',
+                    fontFamily: 'Nunito, sans-serif',
+                    fontWeight: 800, fontSize: '17px',
+                    color: 'var(--text-primary, #0095eb)',
+                }}>
+                    {restaurant.name}
+                </h4>
+                <p style={{
+                    margin: '0 0 16px 0', fontSize: '13px',
+                    color: 'var(--text-secondary, #6b7a99)',
+                }}>
+                    {restaurant.foodType || 'Various Dishes'}
+                </p>
+
+                <button
+                    onClick={onClickMenu}
+                    style={{
+                        width: '100%', padding: '10px',
+                        background: 'none',
+                        border: '2px solid var(--brand, #009de0)',
+                        color: 'var(--brand, #009de0)',
+                        fontFamily: 'Nunito, sans-serif',
+                        fontWeight: 700, fontSize: '14px',
+                        borderRadius: '999px', cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                    }}
+                    onMouseEnter={e => { e.currentTarget.style.background = '#009de0'; e.currentTarget.style.color = 'white'; }}
+                    onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = 'var(--brand, #009de0)'; }}
+                >
+                    View Menu →
+                </button>
+            </div>
         </div>
     );
 };
