@@ -18,7 +18,7 @@ const AuthPages = () => {
     
     const [message, setMessage] = useState('');
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setMessage('');
 
@@ -36,8 +36,8 @@ const AuthPages = () => {
                 longitude: parseFloat(lon) || 34.8878
             };
 
-            // מעבירים ל-register גם את המיקום והתמונה שבחר
-            const success = register(email, password, role, userImage, userLocation);
+            // מעבירים ל-register האסינכרוני מול השרת
+            const success = await register(email, password, role, userImage, userLocation);
             
             if (success) {
                 setMessage('🎉 Registration successful! Switching to login...');
@@ -50,16 +50,12 @@ const AuthPages = () => {
                 setMessage('❌ Registration failed. Email might be taken.');
             }
         } else {
-            // 🔐 שלב ההתחברות: מעבירים את הנתונים ל-Context
-            const success = login(email, password, role);
+            // 🔐 שלב ההתחברות האסינכרוני מול השרת בפורט 5000
+            const success = await login(email, password, role);
             
             if (success) {
-                // 🚀 תיקון הבאג: ניווט כפוי באמצעות ה-Router כדי לרענן את ה-HomeScreen לפי ה-Role החדש
-                if (role === 'owner') {
-                    history.push('/manager');
-                } else {
-                    history.push('/');
-                }
+                // 🚀 תיקון באג המסך הלבן: הפניה בטוחה לעמוד הבית הראשי של הלקוח
+                history.push('/');
             } else {
                 setMessage('❌ Login failed. Invalid credentials or unauthorized role.');
             }
@@ -101,7 +97,7 @@ const AuthPages = () => {
                     fontWeight: 700, marginBottom: '24px', display: 'inline-block',
                     width: '100%', boxSizing: 'border-box',
                 }}>
-                    ⚠️ Local Offline Simulation Mode
+                    ⚠️ Connected to Exercise 3 Web Server (Port 5000)
                 </div>
 
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -178,7 +174,6 @@ const AuthPages = () => {
         </div>
     );
 };
-
 
 const inputStyle = {
     width: '100%',

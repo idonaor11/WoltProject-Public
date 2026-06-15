@@ -40,7 +40,6 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
             if (updated[productId] === 1) {
                 delete updated[productId]; // אם יורד ל-0, מוחקים מהסל
             } else {
-                updated[updated[productId]] -= 1;
                 updated[productId] -= 1;
             }
             return updated;
@@ -55,8 +54,8 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
         }, 0);
     };
 
-    // 🚀 פונקציית צ'קאאוט השומרת להיסטוריית ההזמנות עם מייל המשתמש
-    const handleCheckout = () => {
+    // 🚀 PW-184: פונקציית צ'קאאוט משופרת השולחת את ההזמנה ישירות לשרת ה-Express
+    const handleCheckout = async () => {
         if (!user) {
             alert("Please log in to place an order");
             return;
@@ -76,29 +75,44 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
 
         // בניית אובייקט ההזמנה המלא
         const newOrder = {
-            id: 'ord_' + Date.now().toString(),
             restaurantName: restaurant.name,
-            date: new Date().toLocaleString('he-IL'), 
             total: calculateTotal(),
             items: itemsOrdered,
-            userEmail: user.email // 🔐 הצמדת המייל של המשתמש שביצע את ההזמנה
+            userEmail: user.email // הצמדת המייל של המשתמש שביצע את ההזמנה
         };
 
-        // שליפה, דחיפה ושמירה מחדש במערך ההיסטוריה ב-localStorage
-        const localHistory = localStorage.getItem('wolt_order_history');
-        const orderHistory = localHistory ? JSON.parse(localHistory) : [];
-        orderHistory.unshift(newOrder); 
-        localStorage.setItem('wolt_order_history', JSON.stringify(orderHistory));
+        try {
+            const token = localStorage.getItem('token'); // שליפת ה-JWT לצורך הזיהוי בשרת
+            
+            // 🌐 ביצוע בקשת POST אמיתית לשרת ה-Express שלכם בפורט 5000
+            const response = await fetch('http://localhost:5000/api/orders', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}` // שליחת ה-token ב-Header מאובטח
+                },
+                body: JSON.stringify(newOrder)
+            });
 
-        alert(`🎉 Purchase Successful! Total Paid: ₪${newOrder.total}\nYour order has been saved to your history.`);
-        setCart({}); 
-        onBack();    
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "נכשלה שמירת ההזמנה בשרת");
+            }
+
+            alert(`🎉 Purchase Successful! Total Paid: ₪${newOrder.total}\nYour order has been saved securely on the server.`);
+            setCart({}); 
+            onBack(); // חזרה למסך הראשי
+        } catch (err) {
+            console.error("Checkout network error:", err);
+            alert("שגיאת תקשורת: לא ניתן היה לשמור את ההזמנה בשרת. ודא שהשרת רץ.");
+        }
     };
 
     const totalAmount = calculateTotal();
     const cartItemsCount = Object.values(cart).reduce((a, b) => a + b, 0);
 
-   return (
+    return (
         <div style={{ padding: '20px', maxWidth: '900px', margin: '0 auto', fontFamily: 'sans-serif', display: 'flex', gap: '30px', flexWrap: 'wrap', backgroundColor: 'var(--bg-color)', minHeight: '100vh' }}>
 
             {/* Left: Menu */}

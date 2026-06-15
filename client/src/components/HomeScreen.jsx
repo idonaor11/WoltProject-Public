@@ -1,16 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { useHistory } from 'react-router-dom'; // 🚀 כלי הניווט הרשמי והבטוח של גרסה 5
+import { useHistory } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import RestaurantCard from './RestaurantCard';
 import SearchBar from './SearchBar';
 import ManagerConsole from './ManagerConsole';
 import RestaurantMenuManager from './RestaurantMenuManager';
 import CustomerMenuView from './CustomerMenuView';
-
-const FALLBACK_RESTAURANTS = [
-    { id: '1', name: 'Burgers & Co', foodType: 'American, Burgers', latitude: 32.0865, longitude: 34.8890, image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500', ownerEmail: 'admin@wolt.com' },
-    { id: '2', name: 'Sushi Express', foodType: 'Asian, Sushi', latitude: 32.0780, longitude: 34.7741, image: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=500', ownerEmail: 'admin@wolt.com' }
-];
 
 const getDistance = (lat1, lon1, lat2, lon2) => {
     if (!lat1 || !lon1 || !lat2 || !lon2) return Infinity;
@@ -23,7 +18,7 @@ const getDistance = (lat1, lon1, lat2, lon2) => {
 
 const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
     const { user, logout, loading: authLoading } = useAuth();
-    const history = useHistory(); // 🚀 שימוש בכלי ה-Router לשינוי ה-URL בדפדפן
+    const history = useHistory();
     
     const [restaurants, setRestaurants] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -32,68 +27,71 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
     const [selectedRestaurantForMenu, setSelectedRestaurantForMenu] = useState(null);
     const [orders, setOrders] = useState([]);
     const [selectedOrderDetails, setSelectedOrderDetails] = useState(null);
+    const [error, setError] = useState('');
 
-    // 🔐 הגנת ראוטינג 1: אם המשתמש לא מחובר, זורקים אותו מיד למסך הלוגין
     useEffect(() => {
         if (!authLoading && !user) {
             history.push('/login');
         }
     }, [user, authLoading, history]);
 
-    // 🛡️ הגנת ראוטינג 2: חסימת לקוחות מגישה לניהול
-    useEffect(() => {
-        if (user && user.role !== 'owner' && (viewMode === 'manager_list' || viewMode === 'manager_add')) {
-            setViewMode('customer');
-            history.push('/');
-        }
-    }, [user, viewMode, history]);
-
-    // סנכרון התצוגה הפנימית לפי מה שה-Router מכתיב מה-URL
+    // סנכרון התצוגה הפנימית לפי מה שה-Router מכתיב
     useEffect(() => {
         if (defaultView) {
             setViewMode(defaultView);
         }
     }, [defaultView]);
 
+    // 🌐 טעינת מסעדות משרת ה-Express עם פולבק לזיכרון מקומי
     useEffect(() => {
-        const localSaved = localStorage.getItem('wolt_local_data');
-        if (localSaved) {
-            setRestaurants(JSON.parse(localSaved));
-        } else {
-            setRestaurants(FALLBACK_RESTAURANTS);
-            localStorage.setItem('wolt_local_data', JSON.stringify(FALLBACK_RESTAURANTS));
-        }
-        setLoading(false);
+        setLoading(true);
+        fetch('http://localhost:5000/api/restaurants')
+            .then(res => res.ok ? res.json() : [])
+            .then(data => {
+                if (data && data.length > 0) {
+                    setRestaurants(data);
+                } else {
+                    const localSaved = localStorage.getItem('wolt_local_data');
+                    if (localSaved) setRestaurants(JSON.parse(localSaved));
+                }
+                setLoading(false);
+            })
+            .catch(err => {
+                console.error("Error fetching restaurants:", err);
+                const localSaved = localStorage.getItem('wolt_local_data');
+                if (localSaved) setRestaurants(JSON.parse(localSaved));
+                setError('לא ניתן להתחבר לשרת. מציג נתונים מקומיים שמורים.');
+                setLoading(false);
+            });
     }, []);
 
-    // 🔐 טעינת היסטוריה מסוננת ומאובטחת לפי היוזר המחובר
+    // 🌐 טעינת היסטוריית הזמנות של המשתמש מהשרת
     useEffect(() => {
         if (viewMode === 'order_history' && user) {
-            const localHistory = localStorage.getItem('wolt_order_history');
-            if (localHistory) {
-                const allOrders = JSON.parse(localHistory);
-                const myPrivateOrders = allOrders.filter(order => order.userEmail === user.email);
-                setOrders(myPrivateOrders);
-            } else {
-                setOrders([]);
-            }
-        } else if (!user) {
-            setOrders([]); 
+            const token = localStorage.getItem('token');
+            fetch('http://localhost:5000/api/orders', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            })
+                .then(res => res.ok ? res.json() : [])
+                .then(data => {
+                    const myPrivateOrders = data.filter(order => order.userEmail === user.email);
+                    setOrders(myPrivateOrders);
+                })
+                .catch(err => console.error("Error fetching orders:", err));
         }
     }, [viewMode, user]);
 
-    // ✨ יצירת מסעדה מעדכנת את הסטייט והתצוגה הפנימית ומנווטת רשמית
+    // ✨ יצירת מסעדה מעדכנת את הסטייט וחוזרת לרשימת הניהול
     const handleRestaurantAdded = (newRest) => {
         const newItemWithOwner = { ...newRest, ownerEmail: user?.email };
         const updated = [newItemWithOwner, ...restaurants];
         setRestaurants(updated);
-        localStorage.setItem('wolt_local_data', JSON.stringify(updated));
+        localStorage.setItem('wolt_local_data', JSON.stringify(updated)); // עד לחיבור נתיב פוסט מסעדה בשרת
         
         setViewMode('manager_list');
         history.push('/manager'); 
     };
 
-    // 📍 שליפת מיקום המשתמש הנוכחי
     const userLocation = user?.location || { latitude: 32.0840, longitude: 34.8878 };
 
     const processedRestaurants = restaurants
@@ -125,11 +123,13 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
                         <img src={user.image || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150'} alt="Avatar" style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover' }} />
                         <div>
                             <div style={{ fontWeight: 'bold', fontSize: '14px', color: 'var(--text-color, #333)' }}>{user.email}</div>
-                            <div style={{ fontSize: '12px', color: user.role === 'owner' ? '#da291c' : 'var(--text-color, #666)', fontWeight: 'bold' }}>Role: {user.role}</div>
+                            <div style={{ fontSize: '12px', color: user.role === 'owner' ? '#da291c' : 'var(--text-color, #666)', fontWeight: 'bold' }}>
+                                {user.role === 'owner' ? '🛠️ Restaurant Manager' : '🛍️ Customer Account'}
+                            </div>
                         </div>
                     </div>
                     
-                    {/* 🛠️ אזור הכפתורים עם כפתור מצב הלילה החדש */}
+                    {/* 🛠️ כפתורי Dark Mode ו-Log Out המקוריים */}
                     <div style={{ display: 'flex', gap: '15px' }}>
                         <button 
                             onClick={() => setIsDarkMode(!isDarkMode)} 
@@ -147,7 +147,13 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
 
             <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
                 
-                {/* 🚀 סרגל הניווט העליון */}
+                {error && (
+                    <div style={{ backgroundColor: '#f8d7da', color: '#721c24', padding: '12px', borderRadius: '6px', marginBottom: '20px', fontWeight: 'bold', textAlign: 'center' }}>
+                        {error}
+                    </div>
+                )}
+
+                {/* 🚀 סרגל הניווט העליון המקורי */}
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '15px', marginBottom: '30px' }}>
                     <button onClick={() => { setViewMode('customer'); history.push('/'); setSelectedOrderDetails(null); }} style={{ ...navBtnStyle, backgroundColor: viewMode === 'customer' ? '#00a3c4' : 'var(--card-bg, #fff)', color: viewMode === 'customer' ? 'white' : 'var(--text-color, #333)' }}>🛍️ Restaurants Market</button>
                     <button onClick={() => { setViewMode('order_history'); history.push('/history'); }} style={{ ...navBtnStyle, backgroundColor: viewMode === 'order_history' ? '#00a3c4' : 'var(--card-bg, #fff)', color: viewMode === 'order_history' ? 'white' : 'var(--text-color, #333)' }}>📜 My Order History</button>
@@ -196,6 +202,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
                         </div>
                     </div>
                 ) : viewMode === 'manager_list' ? (
+                    /* ⚙️ מסך ניהול המסעדות העשיר המקורי */
                     <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                             <h2 style={{ color: 'var(--text-color, #333)' }}>Owned Restaurants ({myRestaurants.length})</h2>
@@ -219,6 +226,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
                         <ManagerConsole onRestaurantAdded={handleRestaurantAdded} />
                     </div>
                 ) : (
+                    /* 🛍️ שוק המסעדות הראשי של הלקוח */
                     <>
                         <SearchBar searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
                         <h2 style={{ color: 'var(--text-color, #333)' }}>Nearby Restaurants</h2>

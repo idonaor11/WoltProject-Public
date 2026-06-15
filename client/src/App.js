@@ -5,14 +5,16 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import AuthPages from './components/AuthPages';
 import HomeScreen from './components/HomeScreen';
 
-// 🔐 רכיב הגנה לעמודים שמצריכים הרשאות (Protected Route) בגרסה 5
+// 🔐 רכיב הגנה לעמודים שמצריכים הרשאות
 const ProtectedRoute = ({ children, allowedRole, ...rest }) => {
-    const { user } = useAuth();
+    const { user, loading } = useAuth();
     
     return (
         <Route
             {...rest}
             render={() => {
+                if (loading) return null; // ממתין לפענוח הטוקן לפני שמחליט לאן לנווט
+                
                 // אם המשתמש לא מחובר בכלל, נזרוק אותו למסך הלוגין
                 if (!user) {
                     return <Redirect to="/login" />;
@@ -29,7 +31,8 @@ const ProtectedRoute = ({ children, allowedRole, ...rest }) => {
 
 function AppContent() {
     const { user } = useAuth();
-    // לוגיקת Dark Mode
+    
+    // לוגיקת Dark Mode המקורית שלכם
     const [isDarkMode, setIsDarkMode] = useState(false);
     useEffect(() => {
         document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
@@ -38,8 +41,11 @@ function AppContent() {
     return (
         <div className="App">
             <Switch>
-                {/* 🔐 עמודי התחברות והרשמה - אם המשתמש כבר מחובר, נזרוק אותו אוטומטית לעמוד הבית */}
+                {/* 🔐 עמודי התחברות והרשמה */}
                 <Route path="/login">
+                    {!user ? <AuthPages /> : <Redirect to="/" />}
+                </Route>
+                <Route path="/register">
                     {!user ? <AuthPages /> : <Redirect to="/" />}
                 </Route>
 
@@ -48,17 +54,17 @@ function AppContent() {
                     <HomeScreen defaultView="order_history" isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
                 </ProtectedRoute>
                 
-                {/* ⚙️ קונסולת הניהול - מוגנת אך ורק למנהלים (owners) */}
+                {/* ⚙️ קונסולת הניהול העשירה - מוגנת אך ורק למנהלים (owners) */}
                 <ProtectedRoute path="/manager" allowedRole="owner">
                     <HomeScreen defaultView="manager_list" isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
                 </ProtectedRoute>
 
-                {/* 🛍️ עמוד הבית הראשי של הלקוח - הנתיב הראשי של האפליקציה */}
+                {/* 🛍️ עמוד הבית הראשי של הלקוח */}
                 <Route exact path="/">
                     <HomeScreen defaultView="customer" isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
                 </Route>
 
-                {/* פולבק לכל כתובת לא מוכרת - זריקה אוטומטית לעמוד הבית */}
+                {/* פולבק לכל כתובת לא מוכרת */}
                 <Redirect to="/" />
             </Switch>
         </div>
