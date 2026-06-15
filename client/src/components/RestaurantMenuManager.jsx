@@ -59,23 +59,23 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
 
     return (
         <div style={{ padding: '20px', maxWidth: '600px', margin: '0 auto', fontFamily: 'sans-serif' }}>
-            <button onClick={onBack} style={{ marginBottom: '20px', padding: '8px 15px', cursor: 'pointer', borderRadius: '20px', border: '1px solid #ccc', backgroundColor: '#fff', fontWeight: 'bold' }}>
+            <button onClick={onBack} style={{ marginBottom: '20px', padding: '8px 15px', cursor: 'pointer', borderRadius: '20px', border: '1px solid var(--border-color)', backgroundColor: 'var(--card-bg)', color: 'var(--text-color)', fontWeight: 'bold' }}>
                 ⬅️ Back to My Restaurants
             </button>
-            
-            <div style={{ backgroundColor: '#fff', border: '1px solid #ddd', borderRadius: '12px', padding: '20px', boxShadow: '0 4px 10px rgba(0,0,0,0.05)' }}>
-                <h2 style={{ color: '#da291c', margin: '0 0 5px 0' }}>Manage Menu: {restaurant.name}</h2>
-                <p style={{ color: '#666', margin: '0 0 20px 0' }}>Category: <b>{restaurant.foodType}</b></p>
 
-                <div style={{ marginTop: '20px', borderTop: '2px solid #eee', paddingTop: '15px' }}>
-                    <h3 style={{ marginBottom: '15px', color: '#333' }}>Current Menu Items ({products.length})</h3>
+            <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '20px', boxShadow: '0 4px 10px rgba(0,0,0,0.05)' }}>
+                <h2 style={{ color: '#da291c', margin: '0 0 5px 0' }}>Manage Menu: {restaurant.name}</h2>
+                <p style={{ color: 'var(--text-color)', margin: '0 0 20px 0' }}>Category: <b>{restaurant.foodType}</b></p>
+
+                <div style={{ marginTop: '20px', borderTop: '2px solid var(--border-color)', paddingTop: '15px' }}>
+                    <h3 style={{ marginBottom: '15px', color: 'var(--text-color)' }}>Current Menu Items ({products.length})</h3>
                     {products.length === 0 ? (
-                        <p style={{ color: '#999', italic: 'true' }}>No products added to this menu yet.</p>
+                        <p style={{ color: 'var(--text-color)' }}>No products added to this menu yet.</p>
                     ) : (
                         <ul style={{ listStyleType: 'none', padding: 0, margin: 0 }}>
                             {products.map(product => (
-                                <li key={product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #eee' }}>
-                                    <span style={{ fontWeight: 'bold', color: '#444' }}>{product.name}</span>
+                                <li key={product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid var(--border-color)' }}>
+                                    <span style={{ fontWeight: 'bold', color: 'var(--text-color)' }}>{product.name}</span>
                                     <span style={{ color: '#00a3c4', fontWeight: 'bold', fontSize: '16px' }}>₪{product.price}</span>
                                 </li>
                             ))}
@@ -88,14 +88,14 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
                         ➕ Add New Product to Menu
                     </button>
                 ) : (
-                    <form onSubmit={handleAddProduct} style={{ marginTop: '25px', display: 'flex', flexDirection: 'column', gap: '15px', padding: '15px', border: '1px solid #00a3c4', borderRadius: '8px', backgroundColor: '#f4fbfd' }}>
+                    <form onSubmit={handleAddProduct} style={{ marginTop: '25px', display: 'flex', flexDirection: 'column', gap: '15px', padding: '15px', border: '1px solid #00a3c4', borderRadius: '8px', backgroundColor: 'var(--nav-bg)' }}>
                         <h4 style={{ margin: '0 0 5px 0', color: '#00a3c4' }}>New Product Details</h4>
                         <div>
-                            <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '13px' }}>Product Name</label>
+                            <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '13px', color: 'var(--text-color)' }}>Product Name</label>
                             <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g., Special Garlic Pizza" style={inputStyle} required />
                         </div>
                         <div>
-                            <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '13px' }}>Price (₪)</label>
+                            <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '13px', color: 'var(--text-color)' }}>Price (₪)</label>
                             <input type="number" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} placeholder="e.g., 60" style={inputStyle} required />
                         </div>
                         <div style={{ display: 'flex', gap: '10px', marginTop: '5px' }}>
