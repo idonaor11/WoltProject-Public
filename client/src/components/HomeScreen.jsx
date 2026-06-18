@@ -107,6 +107,30 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
         }
         return <RestaurantMenuManager restaurant={selectedRestaurantForMenu} onBack={() => setSelectedRestaurantForMenu(null)} />;
     }
+    const handleDeleteRestaurant = async (restaurantId) => {
+    if (!window.confirm("⚠️ האם אתה בטוח שברצונך למחוק את המסעדה הזו? המחיקה היא לוגית ולא תפגע בהזמנות ישנות.")) return;
+
+    try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`http://localhost:5000/api/restaurants/${restaurantId}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (response.status === 204) {
+            alert("🎉 המסעדה נמחקה בהצלחה!");
+            // עדכון הסטייט המקומי כדי שהיא תיעלם מיד מהמסך
+            setRestaurants(prev => prev.filter(r => r.id !== restaurantId));
+        } else {
+            alert("❌ נכשלה מחיקת המסעדה מהשרת.");
+        }
+    } catch (error) {
+        console.error("Error deleting restaurant:", error);
+        alert("שגיאת תקשורת במחיקת המסעדה.");
+    }
+};
 
     return (
         <div style={{ fontFamily: 'sans-serif' }}>
@@ -223,7 +247,10 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
                                     <div key={restaurant.id} style={{ border: '1px solid var(--border-color, #ddd)', borderRadius: '8px', padding: '15px', backgroundColor: 'var(--card-bg, #fff)' }}>
                                         <h3 style={{ margin: '0 0 10px 0', color: 'var(--text-color, #333)' }}>{restaurant.name}</h3>
                                         <p style={{ color: 'var(--text-color, #666)', fontSize: '14px' }}>Cuisine: {restaurant.foodType}</p>
-                                        <button onClick={() => setSelectedRestaurantForMenu(restaurant)} style={{ marginTop: '10px', width: '100%', padding: '8px', backgroundColor: '#da291c', color: 'white', border: 'none', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer' }}>🍔 Manage Products & Menu</button>
+                                        <button onClick={() => setSelectedRestaurantForMenu(restaurant)} style={{ marginTop: '10px', width: '100%', padding: '8px', backgroundColor: '#da291c', color: 'white', border: 'none', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer' }}> Manage Products & Menu</button>
+                                        <button onClick={() => handleDeleteRestaurant(restaurant.id)} style={{ marginTop: '8px', width: '100%', padding: '10px', backgroundColor: 'transparent', color: '#dc3545', border: '2px solid #dc3545', borderRadius: '24px', 
+                                        fontWeight: '700', cursor: 'pointer', fontSize: '14px',display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',transition: 'all 0.2s ease'}}
+                                        onMouseEnter={e => { e.currentTarget.style.backgroundColor = '#dc3545'; e.currentTarget.style.color = 'white'; }}onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#dc3545'; }}>🗑️ Delete Restaurant</button>
                                     </div>
                                 ))}
                             </div>

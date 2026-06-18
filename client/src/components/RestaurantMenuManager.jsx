@@ -74,11 +74,44 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
                     ) : (
                         <ul style={{ listStyleType: 'none', padding: 0, margin: 0 }}>
                             {products.map(product => (
-                                <li key={product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid var(--border-color)' }}>
-                                    <span style={{ fontWeight: 'bold', color: 'var(--text-color)' }}>{product.name}</span>
-                                    <span style={{ color: '#00a3c4', fontWeight: 'bold', fontSize: '16px' }}>₪{product.price}</span>
-                                </li>
-                            ))}
+    <li key={product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid var(--border-color)' }}>
+        <span style={{ fontWeight: 'bold', color: 'var(--text-color)' }}>{product.name}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+            <span style={{ color: '#00a3c4', fontWeight: 'bold', fontSize: '16px' }}>₪{product.price}</span>
+            
+            {/* 🗑️ כפתור מחיקת מנה החדש שלכם */}
+            <button 
+                onClick={async () => {
+                    if (!window.confirm(`האם למחוק את המנה "${product.name}"?`)) return;
+                    
+                    // 1. מחיקה מהרשימה בריאקט וב-localStorage
+                    const updatedProducts = products.filter(p => p.id !== product.id);
+                    setProducts(updatedProducts);
+                    
+                    const localMenus = localStorage.getItem('wolt_local_menus');
+                    const allMenus = localMenus ? JSON.parse(localMenus) : {};
+                    allMenus[restaurant.id] = updatedProducts;
+                    localStorage.setItem('wolt_local_menus', JSON.stringify(allMenus));
+
+                    // 2. עדכון ה-Backend בפורט 5000 (מחיקה לוגית)
+                    try {
+                        const token = localStorage.getItem('token');
+                        await fetch(`http://localhost:5000/api/restaurants/${restaurant.id}/products/${product.id}`, {
+                            method: 'DELETE',
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                    } catch (err) {
+                        console.error("Backend product delete error:", err);
+                    }
+                }}
+                style={{ backgroundColor: 'transparent', border: 'none', cursor: 'pointer', fontSize: '16px', padding: '4px' }}
+                title="Delete Product"
+            >
+                🗑️
+            </button>
+        </div>
+    </li>
+))}
                         </ul>
                     )}
                 </div>
