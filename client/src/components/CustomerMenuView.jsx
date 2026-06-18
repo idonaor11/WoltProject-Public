@@ -94,10 +94,10 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
                 body: JSON.stringify(newOrder)
             });
 
-            const data = await response.json();
-
             if (!response.ok) {
-                throw new Error(data.error || "נכשלה שמירת ההזמנה בשרת");
+                // only try to read an error body when the request actually failed
+                const errData = await response.json().catch(() => ({}));
+                throw new Error(errData.error || "נכשלה שמירת ההזמנה בשרת");
             }
 
             alert(`🎉 Purchase Successful! Total Paid: ₪${newOrder.total}\nYour order has been saved securely on the server.`);
