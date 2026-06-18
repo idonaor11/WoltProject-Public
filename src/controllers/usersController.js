@@ -9,11 +9,11 @@ const register = asyncWrapper(async (req, res) => {
     const role = req.body.role || 'customer';
     const image = req.body.image;
     const location = req.body.location;
+    const name = req.body.name;
 
-    // 🛡️ בדיקת חובה אך ורק לשדות שקיימים בטופס ה-React שלך
-    if (!email || !password) {
-        return res.status(400).json({ error: 'Email and password are required' });
-    } 
+    if (!email || !password || !name) {
+        return res.status(400).json({ error: 'Name, email and password are required' });
+    }
 
     const existingUser = findUserByEmail(email);
     if (existingUser) {
@@ -22,7 +22,7 @@ const register = asyncWrapper(async (req, res) => {
 
     // 📝 יצירת המשתמש החדש עם השדות המלאים הדרושים למרחקים ותצוגת פרופיל
     const newUser = createUser({ 
-        name: email.split('@')[0], // יצירת שם דיפולטיבי מהמייל כדי לא לשבור את ה-userModel של עידו ואנדי
+        name,
         email, 
         password, 
         role, 
@@ -68,7 +68,8 @@ const login = asyncWrapper(async (req, res) => {
     const token = jwt.sign(
         { 
             userId: user.id, 
-            email: user.email, 
+            email: user.email,
+            name: user.name,
             role: finalRole,
             image: user.image,
             location: user.location
