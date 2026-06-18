@@ -157,7 +157,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
                             }}
                         />
                         <div>
-                            <div style={{ fontWeight: 'bold', fontSize: '14px', color: 'var(--text-color, #333)' }}>{user.email}</div>
+                            <div style={{ fontWeight: 'bold', fontSize: '14px', color: 'var(--text-color, #333)' }}> {user.name} 👋</div>
                             <div style={{ fontSize: '12px', color: user.role === 'owner' ? '#da291c' : 'var(--text-color, #666)', fontWeight: 'bold' }}>
                                 {user.role === 'owner' ? '🛠️ Restaurant Manager' : '🛍️ Customer Account'}
                             </div>

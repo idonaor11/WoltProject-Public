@@ -18,6 +18,7 @@ export const AuthProvider = ({ children }) => {
                 setUser({
                     id: payload.userId,
                     email: payload.email,
+                    name: payload.name, // 🚀 תיקון: שולפים את השם מהטוקן
                     role: payload.role, 
                     image: payload.image || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
                     location: payload.location
@@ -60,6 +61,7 @@ export const AuthProvider = ({ children }) => {
             setUser({
                 id: payload.userId,
                 email: payload.email,
+                name: payload.name, // 🚀 תיקון: מעדכנים את הסטייט גם מיד לאחר הלוגין
                 role: payload.role, 
                 image: payload.image || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
                 location: payload.location
@@ -76,12 +78,14 @@ export const AuthProvider = ({ children }) => {
     };
 
     // 🌐 רישום משתמש חדש ישירות לשרת ה-Express
-    const register = async (email, password, role, image, location) => {
+    // 🚀 תיקון: הוספנו את הפרמטר name
+    const register = async (email, password, role, image, location, name) => {
         try {
             const response = await fetch('http://localhost:5000/api/users/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password, role, image, location })
+                // 🚀 תיקון: שולחים את ה-name לשרת
+                body: JSON.stringify({ email, password, role, image, location, name })
             });
 
             const data = await response.json();

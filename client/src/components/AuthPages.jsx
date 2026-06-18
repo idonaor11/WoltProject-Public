@@ -7,6 +7,7 @@ const AuthPages = () => {
     const history = useHistory(); // 🚀 אתחול הניווט
     
     const [isRegister, setIsRegister] = useState(false);
+    const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -22,7 +23,12 @@ const AuthPages = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setMessage('');
-
+        
+        // 🛑 חובה להזין שם משתמש בזמן הרשמה!
+        if (isRegister && !fullName.trim()) {
+            setMessage('❌ Please enter your Full Name.');
+            return;
+        }
         if (!email || !password) {
             setMessage('❌ Please fill in all fields.');
             return;
@@ -50,8 +56,8 @@ const AuthPages = () => {
                 longitude: parseFloat(lon) || 34.8878
             };
 
-            // מעבירים ל-register האסינכרוני מול השרת
-            const success = await register(email, password, role, userImage, userLocation);
+            // 🚀 התיקון: מעבירים את ה-fullName כפרמטר השישי ל-Context!
+            const success = await register(email, password, role, userImage, userLocation, fullName);
             
             if (success) {
                 setMessage('🎉 Registration successful! Switching to login...');
@@ -60,12 +66,13 @@ const AuthPages = () => {
                     setMessage('');
                     setPassword('');
                     setConfirmPassword('');
+                    setFullName(''); // מנקה את השדה בסיום
                 }, 1500);
             } else {
                 setMessage('❌ Registration failed. Email might be taken.');
             }
         } else {
-            // 🔐 שלב ההתחברות האסינכרוני מול השרת בפורט 5000
+            // 🔐 התחברות רגילה, השרת ימשוך את השם לבד מהטוקן המאובטח
             const success = await login(email, password, role);
             
             if (success) {
@@ -104,18 +111,14 @@ const AuthPages = () => {
                         {isRegister ? 'Create an account' : 'Welcome back!'}
                     </h2>
                 </div>
-
-                {/* Simulation badge */}
-                <div style={{
-                    textAlign: 'center', backgroundColor: '#fef3c7', color: '#92400e',
-                    padding: '6px 12px', borderRadius: '999px', fontSize: '11px',
-                    fontWeight: 700, marginBottom: '24px', display: 'inline-block',
-                    width: '100%', boxSizing: 'border-box',
-                }}>
-                    ⚠️ Connected to Exercise 3 Web Server (Port 5000)
-                </div>
-
+                
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    {isRegister && (
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Full Name *</label>
+                            <input type="text" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Eli Copter" style={inputStyle} required />
+                        </div>
+                    )}
                     <div>
                         <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Email Address</label>
                         <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@domain.com" style={inputStyle} required />
@@ -138,7 +141,6 @@ const AuthPages = () => {
                             </div>
                             <div>
                                 <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Profile Avatar</label>
-                                {/* 📁 רכיב העלאת קבצים חדש ומאובטח הממיר קובץ מקומי ל-Base64 */}
                                 <input 
                                     type="file" 
                                     accept="image/*" 
@@ -152,7 +154,7 @@ const AuthPages = () => {
                                             }
                                             const reader = new FileReader();
                                             reader.onloadend = () => {
-                                                setUserImage(reader.result); // שמירת התמונה כסטרינג Base64
+                                                setUserImage(reader.result);
                                             };
                                             reader.readAsDataURL(file);
                                         }
@@ -209,7 +211,7 @@ const AuthPages = () => {
 
                 <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '13px', color: 'var(--text-secondary)' }}>
                     {isRegister ? 'Already have an account? ' : "Don't have an account? "}
-                    <span onClick={() => { setIsRegister(!isRegister); setMessage(''); setConfirmPassword(''); }}
+                    <span onClick={() => { setIsRegister(!isRegister); setMessage(''); setConfirmPassword(''); setFullName(''); }}
                         style={{ color: 'var(--brand, #009de0)', cursor: 'pointer', fontWeight: 700, textDecoration: 'underline' }}>
                         {isRegister ? 'Log in' : 'Sign up'}
                     </span>
