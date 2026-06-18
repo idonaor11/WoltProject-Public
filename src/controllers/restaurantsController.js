@@ -9,11 +9,22 @@ const getAllRestaurants = asyncWrapper(async (req, res) => {
 
 // Create a new restaurant
 const createRestaurant = asyncWrapper(async (req, res) => {
-    const { name } = req.body;
+    const { name, foodType, latitude, longitude, ownerEmail } = req.body;
     if (!name) return res.status(400).json({ error: "Name is required" });
-    const newRestaurant = restaurantModel.createRestaurant(req.body);
+    
+    // 📝 יצירת המסעדה בשרת עם כל השדות הנדרשים
+    const newRestaurant = restaurantModel.createRestaurant({
+        name,
+        foodType,
+        latitude: parseFloat(latitude),
+        longitude: parseFloat(longitude),
+        ownerEmail,
+        image: req.body.image || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500'
+    });
+    
     res.location(`/api/restaurants/${newRestaurant.id}`);
-    return res.status(201).send();
+    // 🚀 מחזירים את האובייקט המלא כדי שהקומפוננטה בריאקט תתעדכן חלק בלי רענון
+    return res.status(201).json(newRestaurant);
 });
 
 // Retrieve a specific restaurant by its ID

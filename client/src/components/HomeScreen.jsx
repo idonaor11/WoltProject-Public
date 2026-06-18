@@ -35,34 +35,31 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
         }
     }, [user, authLoading, history]);
 
-    // סנכרון התצוגה הפנימית לפי מה שה-Router מכתיב
     useEffect(() => {
         if (defaultView) {
             setViewMode(defaultView);
         }
     }, [defaultView]);
 
-    // 🌐 טעינת מסעדות משרת ה-Express עם פולבק לזיכרון מקומי
-    useEffect(() => {
+    // 🌐 טעינת מסעדות משרת ה-Express בלבד (ללא זכרונות לוקאליים של פולבק)
+    const fetchRestaurants = () => {
         setLoading(true);
         fetch('http://localhost:5000/api/restaurants')
             .then(res => res.ok ? res.json() : [])
             .then(data => {
-                if (data && data.length > 0) {
-                    setRestaurants(data);
-                } else {
-                    const localSaved = localStorage.getItem('wolt_local_data');
-                    if (localSaved) setRestaurants(JSON.parse(localSaved));
-                }
+                setRestaurants(data || []);
                 setLoading(false);
             })
             .catch(err => {
                 console.error("Error fetching restaurants:", err);
-                const localSaved = localStorage.getItem('wolt_local_data');
-                if (localSaved) setRestaurants(JSON.parse(localSaved));
-                setError('לא ניתן להתחבר לשרת. מציג נתונים מקומיים שמורים.');
+                setRestaurants([]);
+                setError('לא ניתן להתחבר לשרת ה-Express. ודא שהשרת מורץ בפורט 5000.');
                 setLoading(false);
             });
+    };
+
+    useEffect(() => {
+        fetchRestaurants();
     }, []);
 
     // 🌐 טעינת היסטוריית הזמנות של המשתמש מהשרת
@@ -81,13 +78,9 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
         }
     }, [viewMode, user]);
 
-    // ✨ יצירת מסעדה מעדכנת את הסטייט וחוזרת לרשימת הניהול
-    const handleRestaurantAdded = (newRest) => {
-        const newItemWithOwner = { ...newRest, ownerEmail: user?.email };
-        const updated = [newItemWithOwner, ...restaurants];
-        setRestaurants(updated);
-        localStorage.setItem('wolt_local_data', JSON.stringify(updated)); // עד לחיבור נתיב פוסט מסעדה בשרת
-        
+    // ✨ קבלת המסעדה שנשמרה בשרת ועדכון הסטייט בריאקט בלייב
+    const handleRestaurantAdded = (newRestFromServer) => {
+        setRestaurants(prev => [newRestFromServer, ...prev]);
         setViewMode('manager_list');
         history.push('/manager'); 
     };
@@ -129,7 +122,6 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
                         </div>
                     </div>
                     
-                    {/* 🛠️ כפתורי Dark Mode ו-Log Out המקוריים */}
                     <div style={{ display: 'flex', gap: '15px' }}>
                         <button 
                             onClick={() => setIsDarkMode(!isDarkMode)} 
@@ -153,7 +145,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
                     </div>
                 )}
 
-                {/* 🚀 סרגל הניווט העליון המקורי */}
+                {/* סרגל הניווט העליון */}
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '15px', marginBottom: '30px' }}>
                     <button onClick={() => { setViewMode('customer'); history.push('/'); setSelectedOrderDetails(null); }} style={{ ...navBtnStyle, backgroundColor: viewMode === 'customer' ? '#00a3c4' : 'var(--card-bg, #fff)', color: viewMode === 'customer' ? 'white' : 'var(--text-color, #333)' }}>🛍️ Restaurants Market</button>
                     <button onClick={() => { setViewMode('order_history'); history.push('/history'); }} style={{ ...navBtnStyle, backgroundColor: viewMode === 'order_history' ? '#00a3c4' : 'var(--card-bg, #fff)', color: viewMode === 'order_history' ? 'white' : 'var(--text-color, #333)' }}>📜 My Order History</button>
@@ -162,7 +154,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
                     )}
                 </div>
 
-                {/* 📜 תצוגת היסטוריית הזמנות */}
+                {/* תצוגת היסטוריית הזמנות */}
                 {viewMode === 'order_history' ? (
                     <div style={{ maxWidth: '800px', margin: '0 auto' }}>
                         <h2 style={{ color: 'var(--text-color, #333)' }}>My Order History</h2>
@@ -202,14 +194,13 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
                         </div>
                     </div>
                 ) : viewMode === 'manager_list' ? (
-                    /* ⚙️ מסך ניהול המסעדות העשיר המקורי */
                     <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                             <h2 style={{ color: 'var(--text-color, #333)' }}>Owned Restaurants ({myRestaurants.length})</h2>
                             <button onClick={() => setViewMode('manager_add')} style={{ padding: '10px 15px', backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>➕ Add New Restaurant</button>
                         </div>
                         {myRestaurants.length === 0 ? <p style={{ textAlign: 'center', color: 'var(--text-color, #666)' }}>You do not own any restaurants yet.</p> : (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '25px' }}>
+                            <div style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '25px', display: 'grid' }}>
                                 {myRestaurants.map((restaurant) => (
                                     <div key={restaurant.id} style={{ border: '1px solid var(--border-color, #ddd)', borderRadius: '8px', padding: '15px', backgroundColor: 'var(--card-bg, #fff)' }}>
                                         <h3 style={{ margin: '0 0 10px 0', color: 'var(--text-color, #333)' }}>{restaurant.name}</h3>
@@ -226,7 +217,6 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
                         <ManagerConsole onRestaurantAdded={handleRestaurantAdded} />
                     </div>
                 ) : (
-                    /* 🛍️ שוק המסעדות הראשי של הלקוח */
                     <>
                         <SearchBar searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
                         <h2 style={{ color: 'var(--text-color, #333)' }}>Nearby Restaurants</h2>
