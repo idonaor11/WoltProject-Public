@@ -15,6 +15,9 @@ const productsRoutes = require('./routes/productsRoutes');
 const ordersRoutes = require('./routes/ordersRoutes');
 const searchRoutes = require('./routes/searchRoutes');
 
+// 🌱 Default in-memory data seeder (runs once at startup)
+const seedDatabase = require('./seed');
+
 app.get('/api/test', (req, res) => {
     res.status(200).json({ message: "WoltProject Web Server is up and running on port 5000!" });
 });
@@ -36,6 +39,9 @@ app.use((err, req, res, next) => {
     console.error(err.stack);
     res.status(500).json({ error: "Something went wrong!" });
 });
+
+// 🌱 Populate the in-memory store with default restaurants and products
+seedDatabase();
 
 app.listen(port, () => {
     console.log(`Web server is running on http://localhost:${port}`);
