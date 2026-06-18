@@ -113,8 +113,28 @@ const AuthPages = () => {
                     {isRegister && (
                         <>
                             <div>
-                                <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Avatar URL (optional)</label>
-                                <input type="text" value={userImage} onChange={e => setUserImage(e.target.value)} placeholder="https://..." style={inputStyle} />
+                                <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Profile Avatar</label>
+                                {/* 📁 רכיב העלאת קבצים חדש ומאובטח הממיר קובץ מקומי ל-Base64 */}
+                                <input 
+                                    type="file" 
+                                    accept="image/*" 
+                                    onChange={(e) => {
+                                        const file = e.target.files[0];
+                                        if (file) {
+                                            if (file.size > 2 * 1024 * 1024) {
+                                                alert("הקובץ גדול מדי! אנא בחר תמונה הקטנה מ-2MB.");
+                                                e.target.value = "";
+                                                return;
+                                            }
+                                            const reader = new FileReader();
+                                            reader.onloadend = () => {
+                                                setUserImage(reader.result); // שמירת התמונה כסטרינג Base64
+                                            };
+                                            reader.readAsDataURL(file);
+                                        }
+                                    }}
+                                    style={{ ...inputStyle, padding: '8px', cursor: 'pointer' }} 
+                                />
                             </div>
                             <div style={{ display: 'flex', gap: '10px' }}>
                                 <div style={{ flex: 1 }}>

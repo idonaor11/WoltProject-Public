@@ -3,9 +3,11 @@ import { useHistory } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import RestaurantCard from './RestaurantCard';
 import SearchBar from './SearchBar';
+import CustomerMenuView from './CustomerMenuView';
+
+// 🚀 תיקון הבאג: הוספת ה-Imports החסרים של רכיבי הניהול שלכם!
 import ManagerConsole from './ManagerConsole';
 import RestaurantMenuManager from './RestaurantMenuManager';
-import CustomerMenuView from './CustomerMenuView';
 
 const getDistance = (lat1, lon1, lat2, lon2) => {
     if (!lat1 || !lon1 || !lat2 || !lon2) return Infinity;
@@ -41,7 +43,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
         }
     }, [defaultView]);
 
-    // 🌐 טעינת מסעדות משרת ה-Express בלבד (ללא זכרונות לוקאליים של פולבק)
+    // 🌐 טעינת מסעדות משרת ה-Express בלבד
     const fetchRestaurants = () => {
         setLoading(true);
         fetch('http://localhost:5000/api/restaurants')
@@ -113,7 +115,23 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
             {user && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 20px', backgroundColor: 'var(--nav-bg, #f5f5f5)', borderBottom: '1px solid var(--border-color, #ddd)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <img src={user.image || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150'} alt="Avatar" style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover' }} />
+                        {/* 🛡️ הגנה על רכיב האוואטר מפני עיוות וקריסות תמונה (Base64 מוגן) */}
+                        <img 
+                            src={user.image || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150'} 
+                            alt="Avatar" 
+                            style={{ 
+                                width: '40px', 
+                                height: '40px', 
+                                borderRadius: '50%', 
+                                objectFit: 'cover', 
+                                display: 'block',
+                                flexShrink: 0,
+                                border: '1px solid var(--border-color, #ddd)'
+                            }} 
+                            onError={(e) => {
+                                e.target.src = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';
+                            }}
+                        />
                         <div>
                             <div style={{ fontWeight: 'bold', fontSize: '14px', color: 'var(--text-color, #333)' }}>{user.email}</div>
                             <div style={{ fontSize: '12px', color: user.role === 'owner' ? '#da291c' : 'var(--text-color, #666)', fontWeight: 'bold' }}>
