@@ -1,6 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext'; // 🔐 חיבור ל-Context כדי לקבל את פרטי המשתמש
 
+// 🍔🍕 תפריטי הפתיחה של שתי מסעדות ברירת המחדל הקבועות בלבד (id 1 ו-2 שנזרעות בשרת).
+// מסעדה חדשה שמנהל יוצר אינה מופיעה כאן ולכן מתחילה עם תפריט ריק לחלוטין (0 מוצרים).
+const DEFAULT_STARTER_MENUS = {
+    1: [ // Burger House
+        { id: 'b1', name: 'Classic Cheeseburger', price: 45 },
+        { id: 'b2', name: 'Double Bacon Burger', price: 62 }
+    ],
+    2: [ // Pizza Palace
+        { id: 'p1', name: 'Margherita Pizza', price: 48 },
+        { id: 'p2', name: 'Pepperoni Pizza', price: 55 }
+    ]
+};
+
 const CustomerMenuView = ({ restaurant, onBack }) => {
     const { user } = useAuth(); // 🔐 שליפת המשתמש המחובר הנוכחי
     const [products, setProducts] = useState([]);
@@ -16,11 +29,8 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
                 return;
             }
         }
-        // פולבק אם המנהל עוד לא נגע בתפריט של המסעדה הזו
-        setProducts([
-            { id: 'p1', name: 'Standard Margherita', price: 45 },
-            { id: 'p2', name: 'Garlic Bread Sticks', price: 22 }
-        ]);
+        // רק שתי מסעדות ברירת המחדל מגיעות עם תפריט מוכן; כל מסעדה חדשה מתחילה ריקה (0 מוצרים)
+        setProducts(DEFAULT_STARTER_MENUS[restaurant.id] || []);
     }, [restaurant.id]);
 
     // ➕ הוספה או העלאת כמות של מוצר בעגלה

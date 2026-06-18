@@ -1,5 +1,18 @@
 import React, { useState, useEffect } from 'react';
 
+// 🍔🍕 תפריטי הפתיחה של שתי מסעדות ברירת המחדל הקבועות בלבד (id 1 ו-2 שנזרעות בשרת).
+// מסעדה חדשה שמנהל יוצר אינה מופיעה כאן ולכן מתחילה עם תפריט ריק לחלוטין (0 מוצרים).
+const DEFAULT_STARTER_MENUS = {
+    1: [ // Burger House
+        { id: 'b1', name: 'Classic Cheeseburger', price: 45 },
+        { id: 'b2', name: 'Double Bacon Burger', price: 62 }
+    ],
+    2: [ // Pizza Palace
+        { id: 'p1', name: 'Margherita Pizza', price: 48 },
+        { id: 'p2', name: 'Pepperoni Pizza', price: 55 }
+    ]
+};
+
 const RestaurantMenuManager = ({ restaurant, onBack }) => {
     const [products, setProducts] = useState([]);
     const [newName, setNewName] = useState('');
@@ -18,16 +31,14 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
             }
         }
         
-        // מנות ברירת מחדל ראשוניות לסימולציה אם התפריט ריק לגמרי בפעם הראשונה
-        const defaultProducts = [
-            { id: 'p1', name: 'Standard Margherita', price: 45 },
-            { id: 'p2', name: 'Garlic Bread Sticks', price: 22 }
-        ];
-        setProducts(defaultProducts);
-        
-        // שמירה ראשונית
+        // רק שתי מסעדות ברירת המחדל הקבועות מגיעות עם תפריט מוכן.
+        // מסעדה חדשה שנוצרת על ידי מנהל מתחילה עם תפריט ריק (0 מוצרים).
+        const starterProducts = DEFAULT_STARTER_MENUS[restaurant.id] || [];
+        setProducts(starterProducts);
+
+        // שמירה ראשונית כדי לשמור על עקביות מול ה-localStorage המרכזי
         const allMenus = localMenus ? JSON.parse(localMenus) : {};
-        allMenus[restaurant.id] = defaultProducts;
+        allMenus[restaurant.id] = starterProducts;
         localStorage.setItem('wolt_local_menus', JSON.stringify(allMenus));
     }, [restaurant.id]);
 
