@@ -1,71 +1,71 @@
 import React, { useState, useEffect } from 'react';
 
-// 🍔🍕 תפריטי הפתיחה של שתי מסעדות ברירת המחדל הקבועות בלבד (id 1 ו-2 שנזרעות בשרת).
-// מסעדה חדשה שמנהל יוצר אינה מופיעה כאן ולכן מתחילה עם תפריט ריק לחלוטין (0 מוצרים).
-const DEFAULT_STARTER_MENUS = {
-    1: [ // Burger House
-        { id: 'b1', name: 'Classic Cheeseburger', price: 45 },
-        { id: 'b2', name: 'Double Bacon Burger', price: 62 }
-    ],
-    2: [ // Pizza Palace
-        { id: 'p1', name: 'Margherita Pizza', price: 48 },
-        { id: 'p2', name: 'Pepperoni Pizza', price: 55 }
-    ]
-};
-
 const RestaurantMenuManager = ({ restaurant, onBack }) => {
     const [products, setProducts] = useState([]);
     const [newName, setNewName] = useState('');
     const [newPrice, setNewPrice] = useState('');
+    const [newImage, setNewImage] = useState(''); 
     const [showForm, setShowForm] = useState(false);
 
-    // 📥 טעינת המנות הספציפיות של המסעדה הזו מתוך ה-localStorage
     useEffect(() => {
-        const localMenus = localStorage.getItem('wolt_local_menus');
-        if (localMenus) {
-            const allMenus = JSON.parse(localMenus);
-            // אם קיימות מנות למסעדה הזו - נטען אותן, אחרת נתחיל ממערך ריק
-            if (allMenus[restaurant.id]) {
-                setProducts(allMenus[restaurant.id]);
-                return;
-            }
-        }
-        
-        // רק שתי מסעדות ברירת המחדל הקבועות מגיעות עם תפריט מוכן.
-        // מסעדה חדשה שנוצרת על ידי מנהל מתחילה עם תפריט ריק (0 מוצרים).
-        const starterProducts = DEFAULT_STARTER_MENUS[restaurant.id] || [];
-        setProducts(starterProducts);
+        // 🧹 ניקוי אוטומטי של שיירי הבאג הקודם מהדפדפן
+        localStorage.removeItem('wolt_local_menus');
 
-        // שמירה ראשונית כדי לשמור על עקביות מול ה-localStorage המרכזי
-        const allMenus = localMenus ? JSON.parse(localMenus) : {};
-        allMenus[restaurant.id] = starterProducts;
-        localStorage.setItem('wolt_local_menus', JSON.stringify(allMenus));
+        // 🌐 משיכת התפריט האמיתי ישירות משרת ה-Express
+        const fetchMenu = async () => {
+            try {
+                // 🚀 התיקון: הוספנו /products בסוף הנתיב
+                const res = await fetch(`http://localhost:5000/api/products/${restaurant.id}/products`);
+                if (res.ok) {
+                    const data = await res.json();
+                    setProducts(Array.isArray(data) ? data : []);
+                }
+            } catch (err) {
+                console.error("Error fetching menu:", err);
+            }
+        };
+        fetchMenu();
     }, [restaurant.id]);
 
-    // 📤 פונקציית הוספת מוצר ושמירה חסינת באגים
-    const handleAddProduct = (e) => {
+    const handleAddProduct = async (e) => {
         e.preventDefault();
         if (!newName || !newPrice) return;
 
         const newProduct = {
-            id: Date.now().toString(),
             name: newName,
-            price: parseFloat(newPrice)
+            price: parseFloat(newPrice),
+            image: newImage 
         };
 
-        const updatedProducts = [...products, newProduct];
-        setProducts(updatedProducts);
+        try {
+            const token = localStorage.getItem('token');
+            // 🚀 התיקון: הוספנו /products בסוף הנתיב
+            const response = await fetch(`http://localhost:5000/api/products/${restaurant.id}/products`, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(newProduct)
+            });
 
-        // עדכון ה-localStorage המרכזי של התפריטים
-        const localMenus = localStorage.getItem('wolt_local_menus');
-        const allMenus = localMenus ? JSON.parse(localMenus) : {};
-        allMenus[restaurant.id] = updatedProducts;
-        localStorage.setItem('wolt_local_menus', JSON.stringify(allMenus));
+            if (!response.ok) throw new Error('Failed to save product');
 
-        // איפוס שדות הטופס
-        setNewName('');
-        setNewPrice('');
-        setShowForm(false);
+            // משיכה מחדש של התפריט המעודכן מהשרת כדי לקבל את ה-ID האמיתי של המנה
+            const res = await fetch(`http://localhost:5000/api/products/${restaurant.id}/products`);
+            if (res.ok) {
+                const data = await res.json();
+                setProducts(Array.isArray(data) ? data : []);
+            }
+
+            setNewName('');
+            setNewPrice('');
+            setNewImage('');
+            setShowForm(false);
+        } catch (err) {
+            console.error("Error saving product:", err);
+            alert("שגיאת תקשורת: ודא שהנתיב /api/products קיים בשרת שלך.");
+        }
     };
 
     return (
@@ -85,44 +85,44 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
                     ) : (
                         <ul style={{ listStyleType: 'none', padding: 0, margin: 0 }}>
                             {products.map(product => (
-    <li key={product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid var(--border-color)' }}>
-        <span style={{ fontWeight: 'bold', color: 'var(--text-color)' }}>{product.name}</span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-            <span style={{ color: '#00a3c4', fontWeight: 'bold', fontSize: '16px' }}>₪{product.price}</span>
-            
-            {/* 🗑️ כפתור מחיקת מנה החדש שלכם */}
-            <button 
-                onClick={async () => {
-                    if (!window.confirm(`האם למחוק את המנה "${product.name}"?`)) return;
-                    
-                    // 1. מחיקה מהרשימה בריאקט וב-localStorage
-                    const updatedProducts = products.filter(p => p.id !== product.id);
-                    setProducts(updatedProducts);
-                    
-                    const localMenus = localStorage.getItem('wolt_local_menus');
-                    const allMenus = localMenus ? JSON.parse(localMenus) : {};
-                    allMenus[restaurant.id] = updatedProducts;
-                    localStorage.setItem('wolt_local_menus', JSON.stringify(allMenus));
+                                <li key={product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid var(--border-color)' }}>
+                                    
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                        <img 
+                                            src={product.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500'} 
+                                            alt={product.name} 
+                                            style={{ width: '45px', height: '45px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #ccc' }}
+                                            onError={(e) => { e.target.onerror = null; e.target.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500'; }}
+                                        />
+                                        <span style={{ fontWeight: 'bold', color: 'var(--text-color)' }}>{product.name}</span>
+                                    </div>
 
-                    // 2. עדכון ה-Backend בפורט 5000 (מחיקה לוגית)
-                    try {
-                        const token = localStorage.getItem('token');
-                        await fetch(`http://localhost:5000/api/restaurants/${restaurant.id}/products/${product.id}`, {
-                            method: 'DELETE',
-                            headers: { 'Authorization': `Bearer ${token}` }
-                        });
-                    } catch (err) {
-                        console.error("Backend product delete error:", err);
-                    }
-                }}
-                style={{ backgroundColor: 'transparent', border: 'none', cursor: 'pointer', fontSize: '16px', padding: '4px' }}
-                title="Delete Product"
-            >
-                🗑️
-            </button>
-        </div>
-    </li>
-))}
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                        <span style={{ color: '#00a3c4', fontWeight: 'bold', fontSize: '16px' }}>₪{product.price}</span>
+                                        <button 
+                                            onClick={async () => {
+                                                if (!window.confirm(`האם למחוק את המנה "${product.name}"?`)) return;
+                                                
+                                                try {
+                                                    const token = localStorage.getItem('token');
+                                                    // 🚀 התיקון לנתיב המחיקה בשרת!
+                                                    await fetch(`http://localhost:5000/api/products/${restaurant.id}/products/${product.id}`, {
+                                                        method: 'DELETE',
+                                                        headers: { 'Authorization': `Bearer ${token}` }
+                                                    });
+                                                    setProducts(products.filter(p => p.id !== product.id));
+                                                } catch (err) {
+                                                    console.error("Backend product delete error:", err);
+                                                }
+                                            }}
+                                            style={{ backgroundColor: 'transparent', border: 'none', cursor: 'pointer', fontSize: '16px', padding: '4px' }}
+                                            title="Delete Product"
+                                        >
+                                            🗑️
+                                        </button>
+                                    </div>
+                                </li>
+                            ))}
                         </ul>
                     )}
                 </div>
@@ -142,6 +142,31 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
                             <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '13px', color: 'var(--text-color)' }}>Price (₪)</label>
                             <input type="number" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} placeholder="e.g., 60" style={inputStyle} required />
                         </div>
+
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '13px', color: 'var(--text-color)' }}>Product Image (Optional)</label>
+                            <input 
+                                type="file" 
+                                accept="image/*" 
+                                onChange={(e) => {
+                                    const file = e.target.files[0];
+                                    if (file) {
+                                        if (file.size > 2 * 1024 * 1024) {
+                                            alert("הקובץ גדול מדי! אנא בחר תמונה הקטנה מ-2MB.");
+                                            e.target.value = "";
+                                            return;
+                                        }
+                                        const reader = new FileReader();
+                                        reader.onloadend = () => {
+                                            setNewImage(reader.result);
+                                        };
+                                        reader.readAsDataURL(file);
+                                    }
+                                }}
+                                style={{ ...inputStyle, padding: '8px', cursor: 'pointer' }} 
+                            />
+                        </div>
+
                         <div style={{ display: 'flex', gap: '10px', marginTop: '5px' }}>
                             <button type="submit" style={{ flex: 1, padding: '10px', backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>
                                 Save Product
@@ -158,13 +183,9 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
 };
 
 const inputStyle = {
-    width: '100%',
-    padding: '10px',
-    border: '1px solid #ccc',
-    borderRadius: '6px',
-    boxSizing: 'border-box',
-    outline: 'none',
-    backgroundColor: '#fff'
+    width: '100%', padding: '10px', border: '1px solid var(--border-color)',
+    borderRadius: '6px', boxSizing: 'border-box', outline: 'none',
+    backgroundColor: 'var(--card-bg)', color: 'var(--text-color)',
 };
 
 export default RestaurantMenuManager;

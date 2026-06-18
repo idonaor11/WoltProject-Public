@@ -7,6 +7,8 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
     const [foodType, setFoodType] = useState('');
     const [lat, setLat] = useState('');
     const [lng, setLng] = useState('');
+    // 🚀 הוספנו סטייט לתמונת המסעדה
+    const [restaurantImage, setRestaurantImage] = useState('');
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -22,7 +24,8 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
             latitude: parseFloat(lat),
             longitude: parseFloat(lng),
             ownerEmail: user?.email,
-            image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500'
+            // 🚀 מעבירים את התמונה שנבחרה. אם לא בחר כלום, נעביר מחרוזת ריקה והשרת ישים את הדיפולט.
+            image: restaurantImage
         };
 
         try {
@@ -43,10 +46,12 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
                 onRestaurantAdded(savedRestaurant);
             }
 
+            // איפוס הטופס אחרי שמירה מוצלחת
             setName('');
             setFoodType('');
             setLat('');
             setLng('');
+            setRestaurantImage('');
         } catch (err) {
             console.error("Error creating restaurant:", err);
             alert("שגיאת תקשורת: לא ניתן היה לשמור את המסעדה בשרת.");
@@ -55,7 +60,7 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
 
     return (
         <div style={{ maxWidth: '500px', margin: '30px auto', padding: '25px', border: '1px solid var(--border-color)', borderRadius: '12px', boxShadow: '0 4px 10px rgba(0,0,0,0.05)', backgroundColor: 'var(--card-bg)', fontFamily: 'sans-serif' }}>
-            <h3 style={{ color: '#da291c', marginTop: 0, textAlign: 'center' }}>Add New Restaurant to Web Server</h3>
+            <h3 style={{ color: '#da291c', marginTop: 0, textAlign: 'center' }}>Add New Restaurant</h3>
 
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                 <div>
@@ -66,6 +71,31 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
                 <div>
                     <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px', color: 'var(--text-color)' }}>Cuisine Type *</label>
                     <input type="text" value={foodType} onChange={(e) => setFoodType(e.target.value)} placeholder="e.g., Pizza, Italian" style={inputStyle} required />
+                </div>
+
+                {/* 📸 הוספת שדה העלאת התמונה למסעדה */}
+                <div>
+                    <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px', color: 'var(--text-color)' }}>Restaurant Image (Optional)</label>
+                    <input 
+                        type="file" 
+                        accept="image/*" 
+                        onChange={(e) => {
+                            const file = e.target.files[0];
+                            if (file) {
+                                if (file.size > 2 * 1024 * 1024) {
+                                    alert("הקובץ גדול מדי! אנא בחר תמונה הקטנה מ-2MB.");
+                                    e.target.value = "";
+                                    return;
+                                }
+                                const reader = new FileReader();
+                                reader.onloadend = () => {
+                                    setRestaurantImage(reader.result);
+                                };
+                                reader.readAsDataURL(file);
+                            }
+                        }}
+                        style={{ ...inputStyle, padding: '8px', cursor: 'pointer' }} 
+                    />
                 </div>
 
                 <div style={{ display: 'flex', gap: '10px' }}>

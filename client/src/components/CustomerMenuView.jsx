@@ -1,39 +1,44 @@
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext'; // 🔐 חיבור ל-Context כדי לקבל את פרטי המשתמש
+import { useAuth } from '../context/AuthContext'; 
 
-// 🍔🍕 תפריטי הפתיחה של שתי מסעדות ברירת המחדל הקבועות בלבד (id 1 ו-2 שנזרעות בשרת).
-// מסעדה חדשה שמנהל יוצר אינה מופיעה כאן ולכן מתחילה עם תפריט ריק לחלוטין (0 מוצרים).
 const DEFAULT_STARTER_MENUS = {
-    1: [ // Burger House
-        { id: 'b1', name: 'Classic Cheeseburger', price: 45 },
-        { id: 'b2', name: 'Double Bacon Burger', price: 62 }
+    1: [ 
+        { id: 'b1', name: 'Classic Cheeseburger', price: 45, image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500' },
+        { id: 'b2', name: 'Double Bacon Burger', price: 62, image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500' }
     ],
-    2: [ // Pizza Palace
-        { id: 'p1', name: 'Margherita Pizza', price: 48 },
-        { id: 'p2', name: 'Pepperoni Pizza', price: 55 }
+    2: [ 
+        { id: 'p1', name: 'Margherita Pizza', price: 48, image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500' },
+        { id: 'p2', name: 'Pepperoni Pizza', price: 55, image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500' }
     ]
 };
 
 const CustomerMenuView = ({ restaurant, onBack }) => {
-    const { user } = useAuth(); // 🔐 שליפת המשתמש המחובר הנוכחי
+    const { user } = useAuth(); 
     const [products, setProducts] = useState([]);
-    const [cart, setCart] = useState({}); // מבנה של: { [productId]: quantity }
+    const [cart, setCart] = useState({});
 
-    // 📥 טעינת התפריט המעודכן של המסעדה
     useEffect(() => {
-        const localMenus = localStorage.getItem('wolt_local_menus');
-        if (localMenus) {
-            const allMenus = JSON.parse(localMenus);
-            if (allMenus[restaurant.id]) {
-                setProducts(allMenus[restaurant.id]);
-                return;
+        // 🌐 משיכת התפריט האמיתי ישירות משרת ה-Express עבור הלקוח
+        const fetchMenu = async () => {
+            try {
+                // 🚀 התיקון: הוספנו /products בסוף הנתיב
+                const res = await fetch(`http://localhost:5000/api/products/${restaurant.id}/products`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        setProducts(data);
+                        return;
+                    }
+                }
+                // אם אין מנות בשרת (וזו אחת המסעדות הראשונות), נציג מנות ברירת מחדל
+                setProducts(DEFAULT_STARTER_MENUS[restaurant.id] || []);
+            } catch (err) {
+                setProducts(DEFAULT_STARTER_MENUS[restaurant.id] || []);
             }
-        }
-        // רק שתי מסעדות ברירת המחדל מגיעות עם תפריט מוכן; כל מסעדה חדשה מתחילה ריקה (0 מוצרים)
-        setProducts(DEFAULT_STARTER_MENUS[restaurant.id] || []);
+        };
+        fetchMenu();
     }, [restaurant.id]);
 
-    // ➕ הוספה או העלאת כמות של מוצר בעגלה
     const addToCart = (productId) => {
         setCart(prev => ({
             ...prev,
@@ -41,14 +46,12 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
         }));
     };
 
-    // ➖ הורדת כמות או הסרה מהעגלה
     const removeFromCart = (productId) => {
         setCart(prev => {
             const updated = { ...prev };
             if (!updated[productId]) return prev;
-            
             if (updated[productId] === 1) {
-                delete updated[productId]; // אם יורד ל-0, מוחקים מהסל
+                delete updated[productId]; 
             } else {
                 updated[productId] -= 1;
             }
@@ -56,7 +59,6 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
         });
     };
 
-    // 💰 חישוב סך הכל לתשלום
     const calculateTotal = () => {
         return products.reduce((total, product) => {
             const qty = cart[product.id] || 0;
@@ -64,14 +66,12 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
         }, 0);
     };
 
-    // 🚀 PW-184: פונקציית צ'קאאוט משופרת השולחת את ההזמנה ישירות לשרת ה-Express
     const handleCheckout = async () => {
         if (!user) {
             alert("Please log in to place an order");
             return;
         }
 
-        // פילטור ואיסוף המוצרים שנרכשו בפועל מתוך העגלה
         const itemsOrdered = products
             .filter(product => cart[product.id] > 0)
             .map(product => ({
@@ -83,36 +83,32 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
 
         if (itemsOrdered.length === 0) return;
 
-        // בניית אובייקט ההזמנה המלא
         const newOrder = {
             restaurantName: restaurant.name,
             total: calculateTotal(),
             items: itemsOrdered,
-            userEmail: user.email // הצמדת המייל של המשתמש שביצע את ההזמנה
+            userEmail: user.email
         };
 
         try {
-            const token = localStorage.getItem('token'); // שליפת ה-JWT לצורך הזיהוי בשרת
-            
-            // 🌐 ביצוע בקשת POST אמיתית לשרת ה-Express שלכם בפורט 5000
+            const token = localStorage.getItem('token'); 
             const response = await fetch('http://localhost:5000/api/orders', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}` // שליחת ה-token ב-Header מאובטח
+                    'Authorization': `Bearer ${token}` 
                 },
                 body: JSON.stringify(newOrder)
             });
 
             if (!response.ok) {
-                // only try to read an error body when the request actually failed
                 const errData = await response.json().catch(() => ({}));
                 throw new Error(errData.error || "נכשלה שמירת ההזמנה בשרת");
             }
 
             alert(`🎉 Purchase Successful! Total Paid: ₪${newOrder.total}\nYour order has been saved securely on the server.`);
             setCart({}); 
-            onBack(); // חזרה למסך הראשי
+            onBack(); 
         } catch (err) {
             console.error("Checkout network error:", err);
             alert("שגיאת תקשורת: לא ניתן היה לשמור את ההזמנה בשרת. ודא שהשרת רץ.");
@@ -124,8 +120,6 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
 
     return (
         <div style={{ padding: '20px', maxWidth: '900px', margin: '0 auto', fontFamily: 'sans-serif', display: 'flex', gap: '30px', flexWrap: 'wrap', backgroundColor: 'var(--bg-color)', minHeight: '100vh' }}>
-
-            {/* Left: Menu */}
             <div style={{ flex: '2', minWidth: '300px' }}>
                 <button onClick={onBack} style={{ marginBottom: '20px', padding: '8px 15px', cursor: 'pointer', borderRadius: '20px', border: '1px solid var(--border-color)', backgroundColor: 'var(--card-bg)', color: 'var(--text-color)', fontWeight: 'bold' }}>
                     ⬅️ Back to Restaurants
@@ -139,9 +133,18 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
                         const currentQty = cart[product.id] || 0;
                         return (
                             <div key={product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px', border: '1px solid var(--border-color)', borderRadius: '8px', backgroundColor: 'var(--card-bg)', boxShadow: '0 2px 5px rgba(0,0,0,0.02)' }}>
-                                <div>
-                                    <h4 style={{ margin: '0 0 5px 0', fontSize: '16px', color: 'var(--text-color)' }}>{product.name}</h4>
-                                    <span style={{ color: '#00a3c4', fontWeight: 'bold' }}>₪{product.price}</span>
+                                
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                    <img 
+                                        src={product.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500'} 
+                                        alt={product.name} 
+                                        style={{ width: '60px', height: '60px', objectFit: 'cover', borderRadius: '8px', border: '1px solid var(--border-color)' }}
+                                        onError={(e) => { e.target.onerror = null; e.target.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500'; }}
+                                    />
+                                    <div>
+                                        <h4 style={{ margin: '0 0 5px 0', fontSize: '16px', color: 'var(--text-color)' }}>{product.name}</h4>
+                                        <span style={{ color: '#00a3c4', fontWeight: 'bold' }}>₪{product.price}</span>
+                                    </div>
                                 </div>
 
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -159,7 +162,6 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
                 </div>
             </div>
 
-            {/* Right: Cart summary */}
             <div style={{ flex: '1', minWidth: '280px', height: 'fit-content', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '20px', backgroundColor: 'var(--nav-bg)', marginTop: '60px' }}>
                 <h3 style={{ margin: '0 0 15px 0', borderBottom: '2px solid var(--border-color)', paddingBottom: '10px', color: 'var(--text-color)' }}>🛒 Shopping Cart</h3>
 
@@ -196,18 +198,9 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
 };
 
 const qtyBtnStyle = {
-    width: '32px',
-    height: '32px',
-    borderRadius: '50%',
-    border: '1px solid #ccc',
-    backgroundColor: '#fff',
-    fontSize: '18px',
-    fontWeight: 'bold',
-    cursor: 'pointer',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    outline: 'none'
+    width: '32px', height: '32px', borderRadius: '50%', border: '1px solid #ccc',
+    backgroundColor: '#fff', fontSize: '18px', fontWeight: 'bold', cursor: 'pointer',
+    display: 'flex', justifyContent: 'center', alignItems: 'center', outline: 'none'
 };
 
 export default CustomerMenuView;
