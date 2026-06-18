@@ -9,7 +9,8 @@ const AuthPages = () => {
     const [isRegister, setIsRegister] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [isOwner, setIsOwner] = useState(false); 
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [isOwner, setIsOwner] = useState(false);
     const [userImage, setUserImage] = useState(''); 
     
     // 📍 שדות להגדרת מיקום גיאוגרפי בפרופיל המשתמש
@@ -30,6 +31,19 @@ const AuthPages = () => {
         const role = isOwner ? 'owner' : 'customer';
 
         if (isRegister) {
+            // 🔒 ולידציית סיסמה: לפחות 8 תווים הכוללים אותיות וגם מספרים
+            const passwordRegex = /^(?=.*[a-zA-Z])(?=.*\d).{8,}$/;
+            if (!passwordRegex.test(password)) {
+                setMessage('❌ Password must be at least 8 characters, including letters & numbers.');
+                return;
+            }
+
+            // 🔒 בדיקת התאמה בין הסיסמה לאימות הסיסמה
+            if (password !== confirmPassword) {
+                setMessage('❌ Passwords do not match.');
+                return;
+            }
+
             // 📝 בניית אובייקט מיקום מהקלט של המשתמש
             const userLocation = {
                 latitude: parseFloat(lat) || 32.0840,
@@ -45,6 +59,7 @@ const AuthPages = () => {
                     setIsRegister(false);
                     setMessage('');
                     setPassword('');
+                    setConfirmPassword('');
                 }, 1500);
             } else {
                 setMessage('❌ Registration failed. Email might be taken.');
@@ -108,10 +123,19 @@ const AuthPages = () => {
                     <div>
                         <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Password</label>
                         <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" style={inputStyle} required />
+                        {isRegister && (
+                            <p style={{ margin: '6px 0 0 0', fontSize: '12px', color: 'var(--text-secondary)' }}>
+                                * Must be at least 8 characters, including letters & numbers.
+                            </p>
+                        )}
                     </div>
 
                     {isRegister && (
                         <>
+                            <div>
+                                <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Confirm Password</label>
+                                <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="••••••••" style={inputStyle} required />
+                            </div>
                             <div>
                                 <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Profile Avatar</label>
                                 {/* 📁 רכיב העלאת קבצים חדש ומאובטח הממיר קובץ מקומי ל-Base64 */}
@@ -185,7 +209,7 @@ const AuthPages = () => {
 
                 <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '13px', color: 'var(--text-secondary)' }}>
                     {isRegister ? 'Already have an account? ' : "Don't have an account? "}
-                    <span onClick={() => { setIsRegister(!isRegister); setMessage(''); }}
+                    <span onClick={() => { setIsRegister(!isRegister); setMessage(''); setConfirmPassword(''); }}
                         style={{ color: 'var(--brand, #009de0)', cursor: 'pointer', fontWeight: 700, textDecoration: 'underline' }}>
                         {isRegister ? 'Log in' : 'Sign up'}
                     </span>
