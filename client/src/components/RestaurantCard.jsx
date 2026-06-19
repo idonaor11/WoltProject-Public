@@ -12,7 +12,6 @@ const calculateDistance = (lat1, lon1, lat2, lon2) => {
     return (R * c).toFixed(1); // Distance in km rounded to 1 decimal place
 };
 
-// 🚀 הוספנו את הפרופ onClickMenu כדי להאזין ללחיצה של המשתמש
 const RestaurantCard = ({ restaurant, userLocation, onClickMenu }) => {
     const restaurantLat = restaurant.latitude || restaurant.lat;
     const restaurantLon = restaurant.longitude || restaurant.lng;
@@ -23,6 +22,9 @@ const RestaurantCard = ({ restaurant, userLocation, onClickMenu }) => {
         restaurantLat,
         restaurantLon
     );
+
+    // Consistent default image
+    const fallbackImage = 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500';
 
     return (
         <div style={{
@@ -38,9 +40,14 @@ const RestaurantCard = ({ restaurant, userLocation, onClickMenu }) => {
         >
             <div style={{ position: 'relative', height: '160px', overflow: 'hidden' }}>
                 <img
-                    src={restaurant.image || 'https://via.placeholder.com/300x180?text=Restaurant'}
+                    src={restaurant.image || fallbackImage}
                     alt={restaurant.name}
                     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    //  Safety belt: if the image fails to load, immediately swap to the default
+                    onError={(e) => {
+                        e.target.onerror = null; 
+                        e.target.src = fallbackImage;
+                    }}
                 />
                 {distance && (
                     <span style={{

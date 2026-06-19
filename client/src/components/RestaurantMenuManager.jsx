@@ -4,57 +4,67 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
     const [products, setProducts] = useState([]);
     const [newName, setNewName] = useState('');
     const [newPrice, setNewPrice] = useState('');
+    const [newImage, setNewImage] = useState(''); 
     const [showForm, setShowForm] = useState(false);
 
-    // 📥 טעינת המנות הספציפיות של המסעדה הזו מתוך ה-localStorage
     useEffect(() => {
-        const localMenus = localStorage.getItem('wolt_local_menus');
-        if (localMenus) {
-            const allMenus = JSON.parse(localMenus);
-            // אם קיימות מנות למסעדה הזו - נטען אותן, אחרת נתחיל ממערך ריק
-            if (allMenus[restaurant.id]) {
-                setProducts(allMenus[restaurant.id]);
-                return;
+        //  Automatically clear any leftover bug state from the browser
+        localStorage.removeItem('wolt_local_menus');
+
+        //  Fetch the real menu directly from the Express server
+        const fetchMenu = async () => {
+            try {
+                const res = await fetch(`http://localhost:5000/api/products/${restaurant.id}/products`);
+                if (res.ok) {
+                    const data = await res.json();
+                    setProducts(Array.isArray(data) ? data : []);
+                }
+            } catch (err) {
+                console.error("Error fetching menu:", err);
             }
-        }
-        
-        // מנות ברירת מחדל ראשוניות לסימולציה אם התפריט ריק לגמרי בפעם הראשונה
-        const defaultProducts = [
-            { id: 'p1', name: 'Standard Margherita', price: 45 },
-            { id: 'p2', name: 'Garlic Bread Sticks', price: 22 }
-        ];
-        setProducts(defaultProducts);
-        
-        // שמירה ראשונית
-        const allMenus = localMenus ? JSON.parse(localMenus) : {};
-        allMenus[restaurant.id] = defaultProducts;
-        localStorage.setItem('wolt_local_menus', JSON.stringify(allMenus));
+        };
+        fetchMenu();
     }, [restaurant.id]);
 
-    // 📤 פונקציית הוספת מוצר ושמירה חסינת באגים
-    const handleAddProduct = (e) => {
+    const handleAddProduct = async (e) => {
         e.preventDefault();
         if (!newName || !newPrice) return;
 
         const newProduct = {
-            id: Date.now().toString(),
             name: newName,
-            price: parseFloat(newPrice)
+            price: parseFloat(newPrice),
+            image: newImage 
         };
 
-        const updatedProducts = [...products, newProduct];
-        setProducts(updatedProducts);
+        try {
+            const token = localStorage.getItem('token');
+            // added /products to the end of the route
+            const response = await fetch(`http://localhost:5000/api/products/${restaurant.id}/products`, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(newProduct)
+            });
 
-        // עדכון ה-localStorage המרכזי של התפריטים
-        const localMenus = localStorage.getItem('wolt_local_menus');
-        const allMenus = localMenus ? JSON.parse(localMenus) : {};
-        allMenus[restaurant.id] = updatedProducts;
-        localStorage.setItem('wolt_local_menus', JSON.stringify(allMenus));
+            if (!response.ok) throw new Error('Failed to save product');
 
-        // איפוס שדות הטופס
-        setNewName('');
-        setNewPrice('');
-        setShowForm(false);
+            // Re-fetch the updated menu from the server so we get the real product ID
+            const res = await fetch(`http://localhost:5000/api/products/${restaurant.id}/products`);
+            if (res.ok) {
+                const data = await res.json();
+                setProducts(Array.isArray(data) ? data : []);
+            }
+
+            setNewName('');
+            setNewPrice('');
+            setNewImage('');
+            setShowForm(false);
+        } catch (err) {
+            console.error("Error saving product:", err);
+            alert("Communication error: make sure the /api/products route exists on your server.");
+        }
     };
 
     return (
@@ -75,8 +85,40 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
                         <ul style={{ listStyleType: 'none', padding: 0, margin: 0 }}>
                             {products.map(product => (
                                 <li key={product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid var(--border-color)' }}>
-                                    <span style={{ fontWeight: 'bold', color: 'var(--text-color)' }}>{product.name}</span>
-                                    <span style={{ color: '#00a3c4', fontWeight: 'bold', fontSize: '16px' }}>₪{product.price}</span>
+                                    
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                        <img 
+                                            src={product.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500'} 
+                                            alt={product.name} 
+                                            style={{ width: '45px', height: '45px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #ccc' }}
+                                            onError={(e) => { e.target.onerror = null; e.target.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500'; }}
+                                        />
+                                        <span style={{ fontWeight: 'bold', color: 'var(--text-color)' }}>{product.name}</span>
+                                    </div>
+
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                        <span style={{ color: '#00a3c4', fontWeight: 'bold', fontSize: '16px' }}>₪{product.price}</span>
+                                        <button 
+                                            onClick={async () => {
+                                                if (!window.confirm(`Delete the product "${product.name}"?`)) return;
+                                                
+                                                try {
+                                                    const token = localStorage.getItem('token');
+                                                    await fetch(`http://localhost:5000/api/products/${restaurant.id}/products/${product.id}`, {
+                                                        method: 'DELETE',
+                                                        headers: { 'Authorization': `Bearer ${token}` }
+                                                    });
+                                                    setProducts(products.filter(p => p.id !== product.id));
+                                                } catch (err) {
+                                                    console.error("Backend product delete error:", err);
+                                                }
+                                            }}
+                                            style={{ backgroundColor: 'transparent', border: 'none', cursor: 'pointer', fontSize: '16px', padding: '4px' }}
+                                            title="Delete Product"
+                                        >
+                                            🗑️
+                                        </button>
+                                    </div>
                                 </li>
                             ))}
                         </ul>
@@ -98,6 +140,31 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
                             <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '13px', color: 'var(--text-color)' }}>Price (₪)</label>
                             <input type="number" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} placeholder="e.g., 60" style={inputStyle} required />
                         </div>
+
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '13px', color: 'var(--text-color)' }}>Product Image (Optional)</label>
+                            <input 
+                                type="file" 
+                                accept="image/*" 
+                                onChange={(e) => {
+                                    const file = e.target.files[0];
+                                    if (file) {
+                                        if (file.size > 2 * 1024 * 1024) {
+                                            alert("The file is too large! Please choose an image smaller than 2MB.");
+                                            e.target.value = "";
+                                            return;
+                                        }
+                                        const reader = new FileReader();
+                                        reader.onloadend = () => {
+                                            setNewImage(reader.result);
+                                        };
+                                        reader.readAsDataURL(file);
+                                    }
+                                }}
+                                style={{ ...inputStyle, padding: '8px', cursor: 'pointer' }} 
+                            />
+                        </div>
+
                         <div style={{ display: 'flex', gap: '10px', marginTop: '5px' }}>
                             <button type="submit" style={{ flex: 1, padding: '10px', backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>
                                 Save Product
@@ -114,13 +181,9 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
 };
 
 const inputStyle = {
-    width: '100%',
-    padding: '10px',
-    border: '1px solid #ccc',
-    borderRadius: '6px',
-    boxSizing: 'border-box',
-    outline: 'none',
-    backgroundColor: '#fff'
+    width: '100%', padding: '10px', border: '1px solid var(--border-color)',
+    borderRadius: '6px', boxSizing: 'border-box', outline: 'none',
+    backgroundColor: 'var(--card-bg)', color: 'var(--text-color)',
 };
 
 export default RestaurantMenuManager;

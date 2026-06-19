@@ -1,6 +1,16 @@
+# חסימת תיקיות node_modules בכל הרמות בפרויקט
 node_modules/
+client/node_modules/
+**/node_modules/
+
+# קבצי גיט והגדרות
 .git/
 .gitignore
+.env
+
+# קבצי דוקר עצמם (כדי שלא ייכנסו לאימג')
 Dockerfile
+Dockerfile.node
 Dockerfile.web
 .dockerignore
+docker-compose.yml

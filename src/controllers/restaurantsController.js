@@ -9,11 +9,22 @@ const getAllRestaurants = asyncWrapper(async (req, res) => {
 
 // Create a new restaurant
 const createRestaurant = asyncWrapper(async (req, res) => {
-    const { name } = req.body;
+    const { name, foodType, latitude, longitude, ownerEmail } = req.body;
     if (!name) return res.status(400).json({ error: "Name is required" });
-    const newRestaurant = restaurantModel.createRestaurant(req.body);
+    
+    // create the restaurant on the server with all required fields (using your default image fallback)
+    const newRestaurant = restaurantModel.createRestaurant({
+        name,
+        foodType,
+        latitude: parseFloat(latitude),
+        longitude: parseFloat(longitude),
+        ownerEmail,
+        image: req.body.image || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500'
+    });
+    
     res.location(`/api/restaurants/${newRestaurant.id}`);
-    return res.status(201).send();
+    //  return the full created object so the React component can update smoothly without refresh
+    return res.status(201).json(newRestaurant);
 });
 
 // Retrieve a specific restaurant by its ID
@@ -31,7 +42,18 @@ const updateRestaurant = asyncWrapper(async (req, res) => {
     if (Object.keys(req.body).length === 0) {
         return res.status(400).json({ error: "No data provided for update" });
     }
-    const updated = restaurantModel.updateRestaurant(id, req.body);
+
+    // edit protection: if an empty image is sent in the update, use the default
+    const defaultRestImage = 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500';
+    const updateData = {
+        ...req.body,
+        // if image was provided but empty, overwrite it with the default. if the field is absent, keep existing value.
+        image: req.body.image === "" ? defaultRestImage : (req.body.image || undefined)
+    };
+
+    Object.keys(updateData).forEach(key => updateData[key] === undefined && delete updateData[key]);
+
+    const updated = restaurantModel.updateRestaurant(id, updateData);
     if (!updated) {
         return res.status(404).json({ error: "Restaurant not found" });
     }

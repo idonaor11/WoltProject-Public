@@ -1,41 +1,27 @@
 version: '3.8'
 
 services:
-  wolt-server:
+  # 🛠️ ה-Backend שלכם (שרת ה-Express)
+  backend:
     build:
       context: .
-      dockerfile: Dockerfile
-    container_name: wolt_server_container
+      dockerfile: Dockerfile.node  # משתמש בקובץ ה-Dockerfile של נוד
+    container_name: wolt_backend_container
     ports:
-      - "12345:12345"
-    volumes:
-      - ./data:/app/data
+      - "5000:5000"  # מנתב את פורט 5000 של המחשב לפורט 5000 שהנוד מייצא
     networks:
       - wolt-network
 
-  wolt-client:
-    image: python:3.9-slim
-    container_name: wolt_client_container
-    stdin_open: true
-    tty: true
-    volumes:
-      - ./src:/app/src
-    working_dir: /app
-    depends_on:
-      - wolt-server
-    networks:
-      - wolt-network
-
- 
-  wolt-node-app:
+  # 💻 ה-Frontend שלכם (אפליקציית ה-React)
+  frontend:
     build:
-      context: .
-      dockerfile: Dockerfile.node 
-    container_name: wolt_node_container
+      context: .                 
+      dockerfile: Dockerfile.web   
+    container_name: wolt_frontend_container
     ports:
-      - "3000:3000" 
+      - "3000:3000"  
     depends_on:
-      - wolt-server
+      - backend
     networks:
       - wolt-network
 
