@@ -4,19 +4,81 @@ const asyncWrapper = require('../utils/asyncWrapper');
 
 // Register a new user
 const register = asyncWrapper(async (req, res) => {
-    const name = req.body.name;
     const email = req.body.email;
+    const password = req.body.password;
+    const role = req.body.role || 'customer';
+    const image = req.body.image;
+    const location = req.body.location;
+    const name = req.body.name;
 
-    if (!name || !email) {
-        return res.status(400).json({ error: 'Name or email were not provided' });
-    } 
+    if (!email || !password || !name) {
+        return res.status(400).json({ error: 'Name, email and password are required' });
+    }
+
     const existingUser = findUserByEmail(email);
-
     if (existingUser) {
         return res.status(400).json({ error: 'Email already exists' });
     }
-    const newUser = createUser({ name, email });
+
+    //  create the new user with all required fields for distance calculation and profile display
+    const newUser = createUser({ 
+        name,
+        email, 
+        password, 
+        role, 
+        image: image || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150', 
+        location: location || { latitude: 32.0840, longitude: 34.8878 }
+    });
+
     return res.status(201).json(newUser); 
+});
+
+// Authenticate user and generate a JWT token
+const login = asyncWrapper(async (req, res) => {
+    const email = req.body.email;
+    const password = req.body.password;
+    
+    // dual compatibility for bug prevention: support both requestedRole from the form and role field
+    const requestedRole = req.body.requestedRole || req.body.role || 'customer'; 
+
+    if (!email || !password) {
+        return res.status(400).json({ error: 'Email and password are required' });
+    }
+
+    const user = findUserByEmail(email);
+
+    if (!user) {
+        return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    // validate password against the server-stored record
+    if (user.password && user.password !== password) {
+        return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    // enforce session constraints: prevent a normal customer from logging in as an owner
+    if (requestedRole === 'owner' && user.role !== 'owner') {
+        return res.status(403).json({ error: '❌ Access denied: you are not registered as a restaurant owner!' });
+    }
+
+    // if an owner chose to log in as a regular customer (didn't check the checkbox), downgrade the token role to customer
+    const finalRole = requestedRole === 'customer' ? 'customer' : user.role;
+
+    //  create a real JWT token containing all the profile data HomeScreen needs
+    const token = jwt.sign(
+        { 
+            userId: user.id, 
+            email: user.email,
+            name: user.name,
+            role: finalRole,
+            image: user.image,
+            location: user.location
+        }, 
+        'super_secret_key',                     
+        { expiresIn: '1h' }                    
+    );
+
+    return res.status(200).json({ token: token });
 });
 
 // Retrieve a user's profile by their ID
@@ -29,27 +91,16 @@ const getUserProfile = asyncWrapper(async (req, res) => {
     return res.status(200).json(user);
 });
 
-// Authenticate user and generate a JWT token
-const login = asyncWrapper(async (req, res) => {
-    const email = req.body.email;
+module.exports = { register, getUserProfile, login };
 
-    if (!email) {
-        return res.status(400).json({ error: 'Email was not provided' });
-    }
 
-    const user = findUserByEmail(email);
-
-    if (!user) {
-        return res.status(401).json({ error: 'Invalid email' });
-    }
-
-    const token = jwt.sign(
-        { userId: user.id, email: user.email }, 
-        'super_secret_key',                     
-        { expiresIn: '1h' }                    
-    );
-
-    return res.status(200).json({ token: token });
+// temporary debug endpoint to view all users on the server
+const getAllUsersDebug = asyncWrapper(async (req, res) => {
+    const { users } = require('../models/userModel');
+    // return the array directly to the browser
+    return res.status(200).json(users || []);
 });
 
-module.exports = { register, getUserProfile, login };
+
+
+module.exports = { register, getUserProfile, login, getAllUsersDebug };
