@@ -1,19 +1,19 @@
-# השתמש בגרסת נוד רשמית
+# use the official Node image
 FROM node:20-alpine
 
 WORKDIR /app
 
-# מעתיקים את ה-package.json מתוך תיקיית client
+# copy package.json files from the client folder
 COPY client/package*.json ./
 
-# מתקינים את חבילות הריאקט
+# install React dependencies
 RUN npm install
 
-# מעתיקים את כל קבצי הלקוח
+# copy all client files
 COPY client/ .
 
-# הריאקט שלכם בדרך כלל רץ בתוך המכולה על פורט 3000
+# your React app usually runs inside the container on port 3000
 EXPOSE 3000
 
-# מריצים את ה-React (שנה ל-npm run dev אם אתם עובדים עם Vite)
+# run React (change to npm run dev if using Vite)
 CMD ["npm", "start"]
