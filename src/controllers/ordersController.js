@@ -12,7 +12,7 @@ const createOrder = asyncWrapper(async (req, res) => {
     const orderData = { ...req.body, userId: req.user.userId };
     const newOrder = orderModel.createOrder(orderData);
     res.location(`/api/orders/${newOrder.id}`);
-    return res.status(201).send();
+    return res.status(201).json(newOrder);
 });
 
 // Retrieve a specific order by its ID
