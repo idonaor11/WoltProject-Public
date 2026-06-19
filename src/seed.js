@@ -66,7 +66,6 @@ const seedDatabase = () => {
         price: 55
     });
 
-    console.log('🌱 Seeded 2 default restaurants with 2 products each.');
 };
 
 module.exports = seedDatabase;

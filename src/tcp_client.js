@@ -16,4 +16,3 @@ client.on('error', (error) =>{console.error("Sorry there was an error with our s
 client.on('close', () => {
     console.log("The connection to the server was closed. You are now disconnected.");
 });
-

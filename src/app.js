@@ -43,7 +43,6 @@ app.use((err, req, res, next) => {
 //  Populate the in-memory store with default restaurants and products
 seedDatabase();
 
-// 🛑 השינוי היחיד לדוקר: הוספת '0.0.0.0' כדי שהשרת יהיה פתוח לרשת הפנימית
 app.listen(port, '0.0.0.0', () => {
     console.log(`Web server is running on http://localhost:${port}`);
 });
