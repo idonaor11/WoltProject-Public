@@ -22,7 +22,8 @@ This project uses **Docker Compose** to ensure consistent environments across al
    Important:
    The submitted version for Exercise 4 is located on the `mission-4` branch.
    Before running the project, make sure to switch to that branch:
-   git checkout mission-4
+
+    git checkout mission-4
 
    Build and run the entire system (Backend + Frontend):
    docker-compose up --build
