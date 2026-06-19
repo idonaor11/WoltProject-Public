@@ -1,25 +1,99 @@
-# WoltProject
+# Wolt Project - Food Delivery System
 
-About the Application:
-A RESTful Web Server for a food delivery platform, implemented using Node.js and Express. The system provides a backend interface for managing restaurants, product menus, user authentication, and order processing. The server handles logic and data persistence, following an MVC architecture, while clients interact with the system via HTTP requests.
+This project is a food ordering system featuring a React-based frontend and a Node.js/Express backend. The system supports user authentication, restaurant menu management, order placement, and dynamic theme switching (Dark/Light mode).
 
-Technical Highlights:
-Architecture: Designed with a modular MVC structure, ensuring separation of concerns between controllers, routes, and data models. Adheres to SOLID principles for maintainability and extensibility.
+## 🚀 Setup & Installation
 
-Persistence: Manages system data in-memory, designed for high-performance retrieval and updates.
+This project uses **Docker Compose** to ensure consistent environments across all development machines.
 
-Authentication: Secure endpoint access managed via JWT, ensuring authorized interaction with user profiles and order services. 
+### Prerequisites:
 
-How to Run:
-Prerequisites
-Important: Docker must be **open and running** (Engine Running) before executing the following commands.
+- Docker Desktop installed.
+- Git installed.
 
-Running with Docker
-1. Build the Project: "docker-compose build"
-2. Start the Server: "docker-compose up wolt-server"
-3. Verify API: Send HTTP requests using curl to http://localhost:3000/api/ to interact with the server.
+### Execution Instructions:
 
-![Build](Images/build.png)
-![Run](Images/run.png)
-![Test](Images/test.png) 
-![Commends and errors print](Images/example.png) , ![](Images/errorHendle.png)
+1. Clone the repository:
+
+   git clone [https://github.com/AndyTefalet/WoltProject3.git](https://github.com/AndyTefalet/WoltProject3.git)
+
+   cd WoltProject3
+
+   Important:
+   The submitted version for Exercise 4 is located on the `mission-4` branch.
+   Before running the project, make sure to switch to that branch:
+   git checkout mission-4
+
+   Build and run the entire system (Backend + Frontend):
+   docker-compose up --build
+
+   Once the build process is complete, access the application at:
+   [http://localhost:3000](http://localhost:3000)
+
+   To shut down the containers and clean up resources:
+   docker-compose down
+
+## Core Features
+
+User Authentication: Secure registration and login using JWT (JSON Web Token).
+
+Order Management: Browse menus, add items to a cart, and place orders.
+
+Menu Management: Ability to manage restaurant products.
+
+UI/UX: Dynamic Dark/Light theme switching.
+
+Validation: Comprehensive input validation on both client (React) and server (Express) sides.
+
+Authorization: Protected routes ensuring only authenticated users can access specific pages.
+
+
+
+## Technology Stack
+
+Frontend: React, React Router (SPA), React Hooks (useState, useRef).
+
+Backend: Node.js, Express.
+
+Infrastructure: Docker, Docker Compose.
+
+Communication: REST API, JWT Authentication.
+
+## Screenshots
+
+### Login Screen
+
+
+
+### Register
+
+
+
+### Home Screen - Manager
+
+
+
+### Home Screen - Customer
+
+
+
+### Restaurant Menu
+
+
+
+### Dark Mode
+
+
+
+### Add resurant
+
+
+
+### Add Meal
+
+
+
+### My Order History
+
+
+ 
