@@ -1,18 +1,18 @@
 version: '3.8'
 
 services:
-  # 🛠️ ה-Backend שלכם (שרת ה-Express)
+  #  your backend (Express server)
   backend:
     build:
       context: .
-      dockerfile: Dockerfile.node  # משתמש בקובץ ה-Dockerfile של נוד
+      dockerfile: Dockerfile.node  # uses the Node Dockerfile
     container_name: wolt_backend_container
     ports:
-      - "5000:5000"  # מנתב את פורט 5000 של המחשב לפורט 5000 שהנוד מייצא
+      - "5000:5000"  # maps host port 5000 to container port 5000 exposed by Node
     networks:
       - wolt-network
 
-  # 💻 ה-Frontend שלכם (אפליקציית ה-React)
+  #  your frontend (React application)
   frontend:
     build:
       context: .                 
