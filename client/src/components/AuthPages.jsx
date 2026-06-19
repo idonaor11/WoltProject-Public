@@ -67,75 +67,118 @@ const AuthPages = () => {
     };
 
     return (
-        <div style={{ maxWidth: '400px', margin: '60px auto', padding: '30px', border: '1px solid #ddd', borderRadius: '12px', boxShadow: '0 4px 15px rgba(0,0,0,0.05)', backgroundColor: '#fff', fontFamily: 'sans-serif' }}>
-            <div style={{ textAlign: 'center', backgroundColor: '#ffeeba', color: '#856404', padding: '5px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', marginBottom: '15px' }}>
-                ⚠️ Local Offline Simulation Mode (Enforced Geolocation)
-            </div>
-            
-            <h2 style={{ textAlign: 'center', color: '#00a3c4', marginBottom: '20px' }}>
-                {isRegister ? 'Create Your Account' : 'Welcome to Wolt'}
-            </h2>
-
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                <div>
-                    <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px' }}>Email Address</label>
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@domain.com" style={inputStyle} required />
+        <div style={{
+            minHeight: '100vh', backgroundColor: 'var(--bg-color)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontFamily: 'Inter, sans-serif', padding: '20px',
+        }}>
+            <div style={{
+                width: '100%', maxWidth: '420px',
+                backgroundColor: 'var(--card-bg)',
+                border: '1px solid var(--border-color)',
+                borderRadius: 'var(--radius-xl, 32px)',
+                boxShadow: 'var(--shadow-lg)',
+                padding: '40px 36px',
+            }}>
+                {/* Logo */}
+                <div style={{ textAlign: 'center', marginBottom: '28px' }}>
+                    <div style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 900, fontSize: '32px', color: 'var(--brand, #009de0)' }}>
+                        🍽 wolt
+                    </div>
+                    <h2 style={{
+                        fontFamily: 'Nunito, sans-serif', fontWeight: 800,
+                        fontSize: '20px', color: 'var(--text-primary)',
+                        margin: '8px 0 0 0',
+                    }}>
+                        {isRegister ? 'Create an account' : 'Welcome back!'}
+                    </h2>
                 </div>
 
-                <div>
-                    <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px' }}>Password</label>
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" style={inputStyle} required />
+                {/* Simulation badge */}
+                <div style={{
+                    textAlign: 'center', backgroundColor: '#fef3c7', color: '#92400e',
+                    padding: '6px 12px', borderRadius: '999px', fontSize: '11px',
+                    fontWeight: 700, marginBottom: '24px', display: 'inline-block',
+                    width: '100%', boxSizing: 'border-box',
+                }}>
+                    ⚠️ Local Offline Simulation Mode
                 </div>
 
-                {/* ✨ שדות שמופיעים אך ורק ברישום חשבון חדש */}
-                {isRegister && (
-                    <>
-                        <div>
-                            <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px' }}>Avatar Image URL (Optional)</label>
-                            <input type="text" value={userImage} onChange={(e) => setUserImage(e.target.value)} placeholder="https://..." style={inputStyle} />
-                        </div>
+                <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    <div>
+                        <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Email Address</label>
+                        <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@domain.com" style={inputStyle} required />
+                    </div>
+                    <div>
+                        <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Password</label>
+                        <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" style={inputStyle} required />
+                    </div>
 
-                        {/* 📍 שדות קלט של קואורדינטות לפרופיל */}
-                        <div style={{ display: 'flex', gap: '10px' }}>
-                            <div style={{ flex: 1 }}>
-                                <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '12px' }}>Profile Latitude</label>
-                                <input type="number" step="0.0001" value={lat} onChange={(e) => setLat(e.target.value)} style={inputStyle} required />
+                    {isRegister && (
+                        <>
+                            <div>
+                                <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Avatar URL (optional)</label>
+                                <input type="text" value={userImage} onChange={e => setUserImage(e.target.value)} placeholder="https://..." style={inputStyle} />
                             </div>
-                            <div style={{ flex: 1 }}>
-                                <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '12px' }}>Profile Longitude</label>
-                                <input type="number" step="0.0001" value={lon} onChange={(e) => setLon(e.target.value)} style={inputStyle} required />
+                            <div style={{ display: 'flex', gap: '10px' }}>
+                                <div style={{ flex: 1 }}>
+                                    <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '12px', color: 'var(--text-secondary)' }}>Latitude</label>
+                                    <input type="number" step="0.0001" value={lat} onChange={e => setLat(e.target.value)} style={inputStyle} required />
+                                </div>
+                                <div style={{ flex: 1 }}>
+                                    <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '12px', color: 'var(--text-secondary)' }}>Longitude</label>
+                                    <input type="number" step="0.0001" value={lon} onChange={e => setLon(e.target.value)} style={inputStyle} required />
+                                </div>
                             </div>
-                        </div>
-                    </>
+                        </>
+                    )}
+
+                    <div style={{
+                        display: 'flex', alignItems: 'center', gap: '10px',
+                        padding: '12px 14px', backgroundColor: 'var(--bg-color)',
+                        borderRadius: 'var(--radius-md, 16px)', border: '1px solid var(--border-color)',
+                    }}>
+                        <input type="checkbox" id="roleCheckbox" checked={isOwner} onChange={e => setIsOwner(e.target.checked)}
+                            style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#009de0' }} />
+                        <label htmlFor="roleCheckbox" style={{ fontWeight: 600, fontSize: '13px', cursor: 'pointer', color: 'var(--text-primary)' }}>
+                            🛠️ {isRegister ? 'Register as Restaurant Manager' : 'Log in as Restaurant Manager'}
+                        </label>
+                    </div>
+
+                    <button type="submit" style={{
+                        padding: '13px', backgroundColor: 'var(--brand, #009de0)', color: 'white',
+                        border: 'none', borderRadius: '999px',
+                        fontFamily: 'Nunito, sans-serif', fontWeight: 800, cursor: 'pointer', fontSize: '16px',
+                        marginTop: '4px', boxShadow: '0 4px 14px rgba(0,157,224,0.35)',
+                        transition: 'background 0.2s, transform 0.1s',
+                    }}>
+                        {isRegister ? 'Create Account' : 'Log In'}
+                    </button>
+                </form>
+
+                {message && (
+                    <div style={{
+                        marginTop: '16px', padding: '12px', borderRadius: 'var(--radius-md, 16px)',
+                        backgroundColor: message.includes('🎉') ? '#dcfce7' : '#fee2e2',
+                        color: message.includes('🎉') ? '#166534' : '#991b1b',
+                        fontSize: '13px', textAlign: 'center', fontWeight: 600,
+                    }}>
+                        {message}
+                    </div>
                 )}
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '5px', padding: '10px 5px', backgroundColor: '#f9f9f9', borderRadius: '6px' }}>
-                    <input type="checkbox" id="roleCheckbox" checked={isOwner} onChange={(e) => setIsOwner(e.target.checked)} style={{ width: '18px', height: '18px', cursor: 'pointer' }} />
-                    <label htmlFor="roleCheckbox" style={{ fontWeight: 'bold', fontSize: '14px', cursor: 'pointer', color: '#333' }}>
-                        🛠️ {isRegister ? 'Register as a Restaurant Manager' : 'Login as a Restaurant Manager'}
-                    </label>
+                <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '13px', color: 'var(--text-secondary)' }}>
+                    {isRegister ? 'Already have an account? ' : "Don't have an account? "}
+                    <span onClick={() => { setIsRegister(!isRegister); setMessage(''); }}
+                        style={{ color: 'var(--brand, #009de0)', cursor: 'pointer', fontWeight: 700, textDecoration: 'underline' }}>
+                        {isRegister ? 'Log in' : 'Sign up'}
+                    </span>
                 </div>
-
-                <button type="submit" style={{ padding: '12px', backgroundColor: '#00a3c4', color: 'white', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px', marginTop: '10px' }}>
-                    {isRegister ? 'Sign Up' : 'Log In'}
-                </button>
-            </form>
-
-            {message && (
-                <div style={{ marginTop: '20px', padding: '10px', borderRadius: '6px', backgroundColor: message.includes('🎉') ? '#d1e7dd' : '#f8d7da', color: message.includes('🎉') ? '#0f5132' : '#842029', fontSize: '14px', textAlign: 'center', fontWeight: 'bold' }}>
-                    {message}
-                </div>
-            )}
-
-            <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '14px', color: '#666' }}>
-                {isRegister ? 'Already have an account? ' : "Don't have an account yet? "}
-                <span onClick={() => { setIsRegister(!isRegister); setMessage(''); }} style={{ color: '#00a3c4', cursor: 'pointer', fontWeight: 'bold', textDecoration: 'underline' }}>
-                    {isRegister ? 'Log In here' : 'Register here'}
-                </span>
             </div>
         </div>
     );
 };
+
 
 const inputStyle = {
     width: '100%',
