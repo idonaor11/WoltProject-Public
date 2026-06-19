@@ -1,5 +1,6 @@
 const productModel = require('../models/productModel');
 const recommendationClient = require('../recommendationClient');
+const restaurantModel = require('../models/restaurantModel');
 const asyncWrapper = require('../utils/asyncWrapper');
 
 // Fetch all products for a specific restaurant
@@ -15,7 +16,17 @@ const createProduct = asyncWrapper(async (req, res) => {
     if (!restaurant) {
         return res.status(404).json({ error: "Restaurant not found" });
     }
-    const productData = { ...req.body, restaurantId };
+
+    //  default dish image
+    const defaultDishImage = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500';
+    
+    // include the image in the saved product object
+    const productData = { 
+        ...req.body, 
+        restaurantId,
+        image: req.body.image || defaultDishImage
+    };
+    
     const newProduct = productModel.createProduct(productData);
     res.location(`/api/restaurants/${restaurantId}/products/${newProduct.id}`);
     return res.status(201).send();
@@ -34,7 +45,13 @@ const getProduct = asyncWrapper(async (req, res) => {
 
 // Update an existing product
 const updateProduct = asyncWrapper(async (req, res) => {
-    const updated = productModel.updateProduct(req.params.pId, req.body);
+    const defaultDishImage = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500';
+    const updateData = {
+        ...req.body,
+        image: req.body.image || defaultDishImage
+    };
+
+    const updated = productModel.updateProduct(req.params.pId, updateData);
     if (!updated) return res.status(404).json({ error: "Product not found" });
     return res.status(204).send();
 });
