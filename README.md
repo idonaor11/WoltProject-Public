@@ -63,7 +63,7 @@ Communication: REST API, JWT Authentication.
 
 ### Login Screen
 
-![Login](Images/Login.png)
+![Login](Images/login.png)
 
 ### Register
 
