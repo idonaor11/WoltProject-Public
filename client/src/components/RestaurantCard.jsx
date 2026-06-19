@@ -23,7 +23,7 @@ const RestaurantCard = ({ restaurant, userLocation, onClickMenu }) => {
         restaurantLon
     );
 
-    // 🖼️ תמונת ברירת מחדל אחידה
+    // Consistent default image
     const fallbackImage = 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500';
 
     return (
@@ -43,7 +43,7 @@ const RestaurantCard = ({ restaurant, userLocation, onClickMenu }) => {
                     src={restaurant.image || fallbackImage}
                     alt={restaurant.name}
                     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                    // 🛡️ חגורת בטיחות: אם התמונה שבורה, נחליף מיד לדיפולט
+                    //  Safety belt: if the image fails to load, immediately swap to the default
                     onError={(e) => {
                         e.target.onerror = null; 
                         e.target.src = fallbackImage;

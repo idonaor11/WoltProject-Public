@@ -5,7 +5,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import AuthPages from './components/AuthPages';
 import HomeScreen from './components/HomeScreen';
 
-// 🔐 רכיב הגנה לעמודים שמצריכים הרשאות
+// 🔐 Protected route wrapper for pages that require authorization
 const ProtectedRoute = ({ children, allowedRole, ...rest }) => {
     const { user, loading } = useAuth();
     
@@ -13,13 +13,13 @@ const ProtectedRoute = ({ children, allowedRole, ...rest }) => {
         <Route
             {...rest}
             render={() => {
-                if (loading) return null; // ממתין לפענוח הטוקן לפני שמחליט לאן לנווט
+                if (loading) return null; // waiting for token decoding before choosing navigation
                 
-                // אם המשתמש לא מחובר בכלל, נזרוק אותו למסך הלוגין
+                // if the user is not logged in, redirect to the login page
                 if (!user) {
                     return <Redirect to="/login" />;
                 }
-                // אם העמוד דורש תפקיד ספציפי (owner) ולמשתמש אין אותו, נחזיר אותו לבית
+                // if the page requires a specific role (owner) and the user does not have it, redirect home
                 if (allowedRole && user.role !== allowedRole) {
                     return <Redirect to="/" />;
                 }
@@ -32,7 +32,7 @@ const ProtectedRoute = ({ children, allowedRole, ...rest }) => {
 function AppContent() {
     const { user } = useAuth();
     
-    // לוגיקת Dark Mode המקורית שלכם
+    // original dark mode logic
     const [isDarkMode, setIsDarkMode] = useState(false);
     useEffect(() => {
         document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
@@ -41,7 +41,7 @@ function AppContent() {
     return (
         <div className="App">
             <Switch>
-                {/* 🔐 עמודי התחברות והרשמה */}
+                {/* 🔐 login and registration pages */}
                 <Route path="/login">
                     {!user ? <AuthPages /> : <Redirect to="/" />}
                 </Route>
@@ -49,22 +49,22 @@ function AppContent() {
                     {!user ? <AuthPages /> : <Redirect to="/" />}
                 </Route>
 
-                {/* 📜 היסטוריית הזמנות - מוגן למשתמשים מחוברים בלבד */}
+                {/* 📜 order history - protected for logged-in users only */}
                 <ProtectedRoute path="/history">
                     <HomeScreen defaultView="order_history" isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
                 </ProtectedRoute>
                 
-                {/* ⚙️ קונסולת הניהול העשירה - מוגנת אך ורק למנהלים (owners) */}
+                {/* ⚙️ manager console - protected only for owners */}
                 <ProtectedRoute path="/manager" allowedRole="owner">
                     <HomeScreen defaultView="manager_list" isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
                 </ProtectedRoute>
 
-                {/* 🛍️ עמוד הבית הראשי של הלקוח */}
+                {/* 🛍️ main customer home page */}
                 <Route exact path="/">
                     <HomeScreen defaultView="customer" isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
                 </Route>
 
-                {/* פולבק לכל כתובת לא מוכרת */}
+                {/* fallback for any unknown route */}
                 <Redirect to="/" />
             </Switch>
         </div>

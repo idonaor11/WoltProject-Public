@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { useHistory } from 'react-router-dom'; // 🚀 יבוא כלי הניווט הרשמי של גרסה 5
+import { useHistory } from 'react-router-dom'; 
 import { useAuth } from '../context/AuthContext';
 
 const AuthPages = () => {
     const { login, register } = useAuth();
-    const history = useHistory(); // 🚀 אתחול הניווט
+    const history = useHistory(); // initilize nevigation
     
     const [isRegister, setIsRegister] = useState(false);
     const [fullName, setFullName] = useState('');
@@ -14,8 +14,8 @@ const AuthPages = () => {
     const [isOwner, setIsOwner] = useState(false);
     const [userImage, setUserImage] = useState(''); 
     
-    // 📍 שדות להגדרת מיקום גיאוגרפי בפרופיל המשתמש
-    const [lat, setLat] = useState('32.0840'); // ברירת מחדל פתח תקווה
+    // fillds to location
+    const [lat, setLat] = useState('32.0840'); // defult 
     const [lon, setLon] = useState('34.8878');
     
     const [message, setMessage] = useState('');
@@ -24,7 +24,7 @@ const AuthPages = () => {
         e.preventDefault();
         setMessage('');
         
-        // 🛑 חובה להזין שם משתמש בזמן הרשמה!
+        // you have to fill
         if (isRegister && !fullName.trim()) {
             setMessage('❌ Please enter your Full Name.');
             return;
@@ -37,46 +37,47 @@ const AuthPages = () => {
         const role = isOwner ? 'owner' : 'customer';
 
         if (isRegister) {
-            // 🔒 ולידציית סיסמה: לפחות 8 תווים הכוללים אותיות וגם מספרים
+            // password validation
             const passwordRegex = /^(?=.*[a-zA-Z])(?=.*\d).{8,}$/;
             if (!passwordRegex.test(password)) {
                 setMessage('❌ Password must be at least 8 characters, including letters & numbers.');
                 return;
             }
 
-            // 🔒 בדיקת התאמה בין הסיסמה לאימות הסיסמה
+            // confirm the password equal to the password confirm
             if (password !== confirmPassword) {
                 setMessage('❌ Passwords do not match.');
                 return;
             }
 
-            // 📝 בניית אובייקט מיקום מהקלט של המשתמש
+            // build location object from lat/lon inputs, with fallback to default if parsing fails
             const userLocation = {
                 latitude: parseFloat(lat) || 32.0840,
                 longitude: parseFloat(lon) || 34.8878
             };
 
-            // 🚀 התיקון: מעבירים את ה-fullName כפרמטר השישי ל-Context!
+            // call the register function from context and pass the user image and location
             const success = await register(email, password, role, userImage, userLocation, fullName);
             
             if (success) {
                 setMessage('🎉 Registration successful! Switching to login...');
                 setTimeout(() => {
+                    // clear the filds after registration
                     setIsRegister(false);
                     setMessage('');
                     setPassword('');
                     setConfirmPassword('');
-                    setFullName(''); // מנקה את השדה בסיום
+                    setFullName(''); 
                 }, 1500);
             } else {
                 setMessage('❌ Registration failed. Email might be taken.');
             }
         } else {
-            // 🔐 התחברות רגילה, השרת ימשוך את השם לבד מהטוקן המאובטח
+            // regular login flow
             const success = await login(email, password, role);
             
             if (success) {
-                // 🚀 תיקון באג המסך הלבן: הפניה בטוחה לעמוד הבית הראשי של הלקוח
+                // go to home page after successful login
                 history.push('/');
             } else {
                 setMessage('❌ Login failed. Invalid credentials or unauthorized role.');
@@ -148,7 +149,7 @@ const AuthPages = () => {
                                         const file = e.target.files[0];
                                         if (file) {
                                             if (file.size > 2 * 1024 * 1024) {
-                                                alert("הקובץ גדול מדי! אנא בחר תמונה הקטנה מ-2MB.");
+                                                alert("❌ File size exceeds 2MB. Please choose a smaller image.");
                                                 e.target.value = "";
                                                 return;
                                             }

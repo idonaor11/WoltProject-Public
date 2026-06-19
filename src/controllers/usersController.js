@@ -20,7 +20,7 @@ const register = asyncWrapper(async (req, res) => {
         return res.status(400).json({ error: 'Email already exists' });
     }
 
-    // 📝 יצירת המשתמש החדש עם השדות המלאים הדרושים למרחקים ותצוגת פרופיל
+    //  create the new user with all required fields for distance calculation and profile display
     const newUser = createUser({ 
         name,
         email, 
@@ -38,7 +38,7 @@ const login = asyncWrapper(async (req, res) => {
     const email = req.body.email;
     const password = req.body.password;
     
-    // 🛡️ תמיכה כפולה למניעת באגים: תומך גם ב-requestedRole מהטופס וגם ב-role רגיל
+    // dual compatibility for bug prevention: support both requestedRole from the form and role field
     const requestedRole = req.body.requestedRole || req.body.role || 'customer'; 
 
     if (!email || !password) {
@@ -51,20 +51,20 @@ const login = asyncWrapper(async (req, res) => {
         return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    // 🔒 אימות סיסמה מול המידע ששמור בשרת
+    // validate password against the server-stored record
     if (user.password && user.password !== password) {
         return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    // 🔐 אכיפת מגבלות Session: מניעת כניסת לקוח רגיל כמנהל מסעדה
+    // enforce session constraints: prevent a normal customer from logging in as an owner
     if (requestedRole === 'owner' && user.role !== 'owner') {
-        return res.status(403).json({ error: '❌ גישה נדחתה: אינך מוגדר במערכת כמנהל מסעדה!' });
+        return res.status(403).json({ error: '❌ Access denied: you are not registered as a restaurant owner!' });
     }
 
-    // אם מנהל בחר להתחבר כלקוח רגיל (לא סימן את ה-Checkbox), ננמיך לו את ההרשאה ל-customer בטוקן
+    // if an owner chose to log in as a regular customer (didn't check the checkbox), downgrade the token role to customer
     const finalRole = requestedRole === 'customer' ? 'customer' : user.role;
 
-    // 🪙 יצירת טוקן JWT אמיתי המכיל את כל נתוני הפרופיל שקומפוננטת HomeScreen צריכה
+    //  create a real JWT token containing all the profile data HomeScreen needs
     const token = jwt.sign(
         { 
             userId: user.id, 
@@ -94,10 +94,10 @@ const getUserProfile = asyncWrapper(async (req, res) => {
 module.exports = { register, getUserProfile, login };
 
 
-// 🔍 פונקציית דיבאג זמנית לראות את כל המשתמשים בשרת
+// temporary debug endpoint to view all users on the server
 const getAllUsersDebug = asyncWrapper(async (req, res) => {
     const { users } = require('../models/userModel');
-    // נחזיר את המערך כמו שהוא ישירות לדפדפן
+    // return the array directly to the browser
     return res.status(200).json(users || []);
 });
 

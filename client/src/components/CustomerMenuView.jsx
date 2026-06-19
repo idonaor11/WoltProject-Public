@@ -18,10 +18,10 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
     const [cart, setCart] = useState({});
 
     useEffect(() => {
-        // 🌐 משיכת התפריט האמיתי ישירות משרת ה-Express עבור הלקוח
+        // Fetching the actual menu directly from the Express server for the client
         const fetchMenu = async () => {
             try {
-                // 🚀 התיקון: הוספנו /products בסוף הנתיב
+                // The fix: Added /products to the end of the path
                 const res = await fetch(`http://localhost:5000/api/products/${restaurant.id}/products`);
                 if (res.ok) {
                     const data = await res.json();
@@ -30,7 +30,7 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
                         return;
                     }
                 }
-                // אם אין מנות בשרת (וזו אחת המסעדות הראשונות), נציג מנות ברירת מחדל
+                // If server has no dishes (and it's one of the first restaurants), show default dishes.
                 setProducts(DEFAULT_STARTER_MENUS[restaurant.id] || []);
             } catch (err) {
                 setProducts(DEFAULT_STARTER_MENUS[restaurant.id] || []);
@@ -103,7 +103,7 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
 
             if (!response.ok) {
                 const errData = await response.json().catch(() => ({}));
-                throw new Error(errData.error || "נכשלה שמירת ההזמנה בשרת");
+                throw new Error(errData.error || "Unable to save the order on the server.");
             }
 
             alert(`🎉 Purchase Successful! Total Paid: ₪${newOrder.total}\nYour order has been saved securely on the server.`);
@@ -111,7 +111,7 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
             onBack(); 
         } catch (err) {
             console.error("Checkout network error:", err);
-            alert("שגיאת תקשורת: לא ניתן היה לשמור את ההזמנה בשרת. ודא שהשרת רץ.");
+            alert("Communication error: Failed to save order. Verify that the server is running.");
         }
     };
 

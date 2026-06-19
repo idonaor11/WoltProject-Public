@@ -8,13 +8,12 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
     const [showForm, setShowForm] = useState(false);
 
     useEffect(() => {
-        // 🧹 ניקוי אוטומטי של שיירי הבאג הקודם מהדפדפן
+        //  Automatically clear any leftover bug state from the browser
         localStorage.removeItem('wolt_local_menus');
 
-        // 🌐 משיכת התפריט האמיתי ישירות משרת ה-Express
+        //  Fetch the real menu directly from the Express server
         const fetchMenu = async () => {
             try {
-                // 🚀 התיקון: הוספנו /products בסוף הנתיב
                 const res = await fetch(`http://localhost:5000/api/products/${restaurant.id}/products`);
                 if (res.ok) {
                     const data = await res.json();
@@ -39,7 +38,7 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
 
         try {
             const token = localStorage.getItem('token');
-            // 🚀 התיקון: הוספנו /products בסוף הנתיב
+            // added /products to the end of the route
             const response = await fetch(`http://localhost:5000/api/products/${restaurant.id}/products`, {
                 method: 'POST',
                 headers: { 
@@ -51,7 +50,7 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
 
             if (!response.ok) throw new Error('Failed to save product');
 
-            // משיכה מחדש של התפריט המעודכן מהשרת כדי לקבל את ה-ID האמיתי של המנה
+            // Re-fetch the updated menu from the server so we get the real product ID
             const res = await fetch(`http://localhost:5000/api/products/${restaurant.id}/products`);
             if (res.ok) {
                 const data = await res.json();
@@ -64,7 +63,7 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
             setShowForm(false);
         } catch (err) {
             console.error("Error saving product:", err);
-            alert("שגיאת תקשורת: ודא שהנתיב /api/products קיים בשרת שלך.");
+            alert("Communication error: make sure the /api/products route exists on your server.");
         }
     };
 
@@ -101,11 +100,10 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
                                         <span style={{ color: '#00a3c4', fontWeight: 'bold', fontSize: '16px' }}>₪{product.price}</span>
                                         <button 
                                             onClick={async () => {
-                                                if (!window.confirm(`האם למחוק את המנה "${product.name}"?`)) return;
+                                                if (!window.confirm(`Delete the product "${product.name}"?`)) return;
                                                 
                                                 try {
                                                     const token = localStorage.getItem('token');
-                                                    // 🚀 התיקון לנתיב המחיקה בשרת!
                                                     await fetch(`http://localhost:5000/api/products/${restaurant.id}/products/${product.id}`, {
                                                         method: 'DELETE',
                                                         headers: { 'Authorization': `Bearer ${token}` }
@@ -152,7 +150,7 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
                                     const file = e.target.files[0];
                                     if (file) {
                                         if (file.size > 2 * 1024 * 1024) {
-                                            alert("הקובץ גדול מדי! אנא בחר תמונה הקטנה מ-2MB.");
+                                            alert("The file is too large! Please choose an image smaller than 2MB.");
                                             e.target.value = "";
                                             return;
                                         }
