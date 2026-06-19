@@ -36,19 +36,3 @@ EXPOSE 12345
 
 # Run the server and pass the port as an argument
 CMD ["./wolt_app", "12345"]
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
