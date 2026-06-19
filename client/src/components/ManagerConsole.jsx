@@ -7,7 +7,7 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
     const [foodType, setFoodType] = useState('');
     const [lat, setLat] = useState('');
     const [lng, setLng] = useState('');
-    // 🚀 הוספנו סטייט לתמונת המסעדה
+    //  Added state for the restaurant image
     const [restaurantImage, setRestaurantImage] = useState('');
 
     const handleSubmit = async (e) => {
@@ -24,12 +24,12 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
             latitude: parseFloat(lat),
             longitude: parseFloat(lng),
             ownerEmail: user?.email,
-            // 🚀 מעבירים את התמונה שנבחרה. אם לא בחר כלום, נעביר מחרוזת ריקה והשרת ישים את הדיפולט.
+            //  Send the selected image, or send an empty string so the server can use the default.
             image: restaurantImage
         };
 
         try {
-            // 🌐 שליחת בקשת POST אמיתית לשרת ה-Express
+            //  Sending a real POST request to the Express server
             const response = await fetch('http://localhost:5000/api/restaurants', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -39,14 +39,14 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
             const savedRestaurant = await response.json();
 
             if (!response.ok) {
-                throw new Error(savedRestaurant.error || "נכשלה שמירת המסעדה בשרת");
+                throw new Error(savedRestaurant.error || "Failed to save the restaurant to the server.");
             }
 
             if (onRestaurantAdded) {
                 onRestaurantAdded(savedRestaurant);
             }
 
-            // איפוס הטופס אחרי שמירה מוצלחת
+            // Reset the form after a successful save
             setName('');
             setFoodType('');
             setLat('');
@@ -54,7 +54,7 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
             setRestaurantImage('');
         } catch (err) {
             console.error("Error creating restaurant:", err);
-            alert("שגיאת תקשורת: לא ניתן היה לשמור את המסעדה בשרת.");
+            alert("Communication error: Could not save the restaurant to the server.");
         }
     };
 
@@ -73,7 +73,7 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
                     <input type="text" value={foodType} onChange={(e) => setFoodType(e.target.value)} placeholder="e.g., Pizza, Italian" style={inputStyle} required />
                 </div>
 
-                {/* 📸 הוספת שדה העלאת התמונה למסעדה */}
+                {/* Adding an image upload field for the restaurant */}
                 <div>
                     <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '14px', color: 'var(--text-color)' }}>Restaurant Image (Optional)</label>
                     <input 
@@ -83,7 +83,7 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
                             const file = e.target.files[0];
                             if (file) {
                                 if (file.size > 2 * 1024 * 1024) {
-                                    alert("הקובץ גדול מדי! אנא בחר תמונה הקטנה מ-2MB.");
+                                    alert("The file is too large! Please choose an image smaller than 2MB.");
                                     e.target.value = "";
                                     return;
                                 }

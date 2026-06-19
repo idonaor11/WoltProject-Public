@@ -12,7 +12,7 @@ const createRestaurant = asyncWrapper(async (req, res) => {
     const { name, foodType, latitude, longitude, ownerEmail } = req.body;
     if (!name) return res.status(400).json({ error: "Name is required" });
     
-    // 📝 יצירת המסעדה בשרת עם כל השדות הנדרשים (עם דיפולט לתמונה שהוספת!)
+    // create the restaurant on the server with all required fields (using your default image fallback)
     const newRestaurant = restaurantModel.createRestaurant({
         name,
         foodType,
@@ -23,7 +23,7 @@ const createRestaurant = asyncWrapper(async (req, res) => {
     });
     
     res.location(`/api/restaurants/${newRestaurant.id}`);
-    // 🚀 מחזירים את האובייקט המלא כדי שהקומפוננטה בריאקט תתעדכן חלק בלי רענון
+    //  return the full created object so the React component can update smoothly without refresh
     return res.status(201).json(newRestaurant);
 });
 
@@ -43,15 +43,14 @@ const updateRestaurant = asyncWrapper(async (req, res) => {
         return res.status(400).json({ error: "No data provided for update" });
     }
 
-    // 🛡️ הגנה בעריכה: אם נשלחה תמונה ריקה בעדכון, נשתמש בדיפולט
+    // edit protection: if an empty image is sent in the update, use the default
     const defaultRestImage = 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500';
     const updateData = {
         ...req.body,
-        // אם שלחו image אבל הוא ריק, נדרוס אותו עם הדיפולט. אם בכלל לא שלחו את השדה, נשמור מה שהיה קודם.
+        // if image was provided but empty, overwrite it with the default. if the field is absent, keep existing value.
         image: req.body.image === "" ? defaultRestImage : (req.body.image || undefined)
     };
 
-    // מנקים שדות undefined כדי שהמודל לא ידרוס נתונים קיימים בכלום
     Object.keys(updateData).forEach(key => updateData[key] === undefined && delete updateData[key]);
 
     const updated = restaurantModel.updateRestaurant(id, updateData);

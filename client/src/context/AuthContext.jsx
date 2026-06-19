@@ -10,7 +10,7 @@ export const AuthProvider = ({ children }) => {
     useEffect(() => {
         if (token) {
             try {
-                // מפענחים את ה-JWT האמיתי שמגיע מהשרת
+                // Decode the real JWT coming from the server
                 const base64Url = token.split('.')[1];
                 const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
                 const payload = JSON.parse(window.atob(base64));
@@ -18,7 +18,7 @@ export const AuthProvider = ({ children }) => {
                 setUser({
                     id: payload.userId,
                     email: payload.email,
-                    name: payload.name, // 🚀 תיקון: שולפים את השם מהטוקן
+                    name: payload.name, // extract the name from the token
                     role: payload.role, 
                     image: payload.image || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
                     location: payload.location
@@ -33,73 +33,69 @@ export const AuthProvider = ({ children }) => {
         setLoading(false);
     }, [token]);
 
-    // 🌐 התחברות אמיתית מול שרת ה-Express בפורט 5000 עם עדכון סטייט מיידי
+    // Real login against the Express server on port 5000 with immediate state update
     const login = async (email, password, requestedRole) => {
         try {
             const response = await fetch('http://localhost:5000/api/users/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password, requestedRole }) // 🚀 סנכרון שם השדה מול ה-Backend
+                body: JSON.stringify({ email, password, requestedRole }) //  Field name sync with backend
             });
 
             const data = await response.json();
 
             if (!response.ok) {
-                alert(data.error || "ההתחברות נכשלה. אנא בדוק את פרטי הגישה.");
+                alert(data.error || "Login failed. Please check your credentials.");
                 return false;
             }
 
-            // 1. שומרים את הטוקן ב-localStorage
+            // 1. save the token to localStorage
             localStorage.setItem('token', data.token);
             
-            // 🚀 2. תיקון באג הלוגין הכפול: מפענחים ומעדכנים את ה-User State מיידית כאן!
-            // זה מבטיח שברגע שנעבור לעמוד הבא, האפליקציה כבר תדע שהמשתמש הוא Owner בלחיצה הראשונה
-            const base64Url = data.token.split('.')[1];
             const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
             const payload = JSON.parse(window.atob(base64));
             
             setUser({
                 id: payload.userId,
                 email: payload.email,
-                name: payload.name, // 🚀 תיקון: מעדכנים את הסטייט גם מיד לאחר הלוגין
+                name: payload.name, //update state immediately after login too
                 role: payload.role, 
                 image: payload.image || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
                 location: payload.location
             });
 
-            // 3. רק לאחר שהסטייט של המשתמש מעודכן, משנים את ה-Token סטייט
+            // 3. only after user state is updated, change the token state
             setToken(data.token);
             return true;
         } catch (err) {
             console.error("Login network error:", err);
-            alert("שגיאת תקשורת עם השרת. ודא ששרת ה-Express מורץ בפורט 5000.");
+            alert("Network error with the server. Make sure the Express server is running on port 5000.");
             return false;
         }
     };
 
-    // 🌐 רישום משתמש חדש ישירות לשרת ה-Express
-    // 🚀 תיקון: הוספנו את הפרמטר name
+    // Register a new user directly with the Express server
     const register = async (email, password, role, image, location, name) => {
         try {
             const response = await fetch('http://localhost:5000/api/users/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                // 🚀 תיקון: שולחים את ה-name לשרת
+                // send the name to the server
                 body: JSON.stringify({ email, password, role, image, location, name })
             });
 
             const data = await response.json();
 
             if (!response.ok) {
-                alert(data.error || "הרישום נכשל.");
+                alert(data.error || "Registration failed.");
                 return false;
             }
 
-            alert("🎉 הרישום בוצע בהצלחה בשרת! כעת ניתן להתחבר.");
+            alert("🎉 Registration was successful on the server! You can now log in.");
             return true;
         } catch (err) {
             console.error("Register network error:", err);
-            alert("שגיאת תקשורת עם השרת בזמן הרישום.");
+            alert("Network error with the server during registration.");
             return false;
         }
     };

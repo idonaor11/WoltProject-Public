@@ -17,10 +17,10 @@ const createProduct = asyncWrapper(async (req, res) => {
         return res.status(404).json({ error: "Restaurant not found" });
     }
 
-    // 🍔 תמונת ברירת מחדל למנה
+    //  default dish image
     const defaultDishImage = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500';
     
-    // 🚀 הוספנו את התמונה לאובייקט שנשמר
+    // include the image in the saved product object
     const productData = { 
         ...req.body, 
         restaurantId,
@@ -51,7 +51,6 @@ const updateProduct = asyncWrapper(async (req, res) => {
         image: req.body.image || defaultDishImage
     };
 
-    // 🛑 התיקון לקריסה שלך: השורות האלו היו חסרות!
     const updated = productModel.updateProduct(req.params.pId, updateData);
     if (!updated) return res.status(404).json({ error: "Product not found" });
     return res.status(204).send();

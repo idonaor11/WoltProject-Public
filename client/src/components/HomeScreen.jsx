@@ -4,8 +4,6 @@ import { useAuth } from '../context/AuthContext';
 import RestaurantCard from './RestaurantCard';
 import SearchBar from './SearchBar';
 import CustomerMenuView from './CustomerMenuView';
-
-// 🚀 תיקון הבאג: הוספת ה-Imports החסרים של רכיבי הניהול שלכם!
 import ManagerConsole from './ManagerConsole';
 import RestaurantMenuManager from './RestaurantMenuManager';
 
@@ -43,7 +41,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
         }
     }, [defaultView]);
 
-    // 🌐 טעינת מסעדות משרת ה-Express בלבד
+    // Loading restaurants from the Express server only
     const fetchRestaurants = () => {
         setLoading(true);
         fetch('http://localhost:5000/api/restaurants')
@@ -55,7 +53,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
             .catch(err => {
                 console.error("Error fetching restaurants:", err);
                 setRestaurants([]);
-                setError('לא ניתן להתחבר לשרת ה-Express. ודא שהשרת מורץ בפורט 5000.');
+                setError("Cannot connect to the Express server. Ensure the server is running on port 5000.");
                 setLoading(false);
             });
     };
@@ -64,7 +62,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
         fetchRestaurants();
     }, []);
 
-    // 🌐 טעינת היסטוריית הזמנות של המשתמש מהשרת
+    // Loading the user's order history from the server
     useEffect(() => {
         if (viewMode === 'order_history' && user) {
             const token = localStorage.getItem('token');
@@ -80,7 +78,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
         }
     }, [viewMode, user]);
 
-    // ✨ קבלת המסעדה שנשמרה בשרת ועדכון הסטייט בריאקט בלייב
+    // Fetching the saved restaurant from the server and updating React state live
     const handleRestaurantAdded = (newRestFromServer) => {
         setRestaurants(prev => [newRestFromServer, ...prev]);
         setViewMode('manager_list');
@@ -108,7 +106,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
         return <RestaurantMenuManager restaurant={selectedRestaurantForMenu} onBack={() => setSelectedRestaurantForMenu(null)} />;
     }
     const handleDeleteRestaurant = async (restaurantId) => {
-    if (!window.confirm("⚠️ האם אתה בטוח שברצונך למחוק את המסעדה הזו? המחיקה היא לוגית ולא תפגע בהזמנות ישנות.")) return;
+    if (!window.confirm("⚠️ Are you sure you want to delete this restaurant? This is a logical deletion and will not affect past orders.")) return;
 
     try {
         const token = localStorage.getItem('token');
@@ -120,26 +118,26 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
         });
 
         if (response.status === 204) {
-            alert("🎉 המסעדה נמחקה בהצלחה!");
-            // עדכון הסטייט המקומי כדי שהיא תיעלם מיד מהמסך
+            alert("🎉 Restaurant deleted successfully!");
+            // Update local state so it disappears from the screen immediately
             setRestaurants(prev => prev.filter(r => r.id !== restaurantId));
         } else {
-            alert("❌ נכשלה מחיקת המסעדה מהשרת.");
+            alert("❌ Failed to delete the restaurant from the server.");
         }
     } catch (error) {
         console.error("Error deleting restaurant:", error);
-        alert("שגיאת תקשורת במחיקת המסעדה.");
+        alert("Communication error while deleting the restaurant.");
     }
 };
 
     return (
         <div style={{ fontFamily: 'sans-serif' }}>
             
-            {/* 👤 פרופיל המשתמש העליון */}
+            {/* 👤 Top User Profile */}
             {user && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 20px', backgroundColor: 'var(--nav-bg, #f5f5f5)', borderBottom: '1px solid var(--border-color, #ddd)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        {/* 🛡️ הגנה על רכיב האוואטר מפני עיוות וקריסות תמונה (Base64 מוגן) */}
+                        {/* Protecting the Avatar component from distortion and image crashes */}
                         <img 
                             src={user.image || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150'} 
                             alt="Avatar" 
@@ -187,7 +185,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
                     </div>
                 )}
 
-                {/* סרגל הניווט העליון */}
+                {/* Top Navigation Bar */}
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '15px', marginBottom: '30px' }}>
                     <button onClick={() => { setViewMode('customer'); history.push('/'); setSelectedOrderDetails(null); }} style={{ ...navBtnStyle, backgroundColor: viewMode === 'customer' ? '#00a3c4' : 'var(--card-bg, #fff)', color: viewMode === 'customer' ? 'white' : 'var(--text-color, #333)' }}>🛍️ Restaurants Market</button>
                     <button onClick={() => { setViewMode('order_history'); history.push('/history'); }} style={{ ...navBtnStyle, backgroundColor: viewMode === 'order_history' ? '#00a3c4' : 'var(--card-bg, #fff)', color: viewMode === 'order_history' ? 'white' : 'var(--text-color, #333)' }}>📜 My Order History</button>
@@ -196,7 +194,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
                     )}
                 </div>
 
-                {/* תצוגת היסטוריית הזמנות */}
+                {/* Order History Display */}
                 {viewMode === 'order_history' ? (
                     <div style={{ maxWidth: '800px', margin: '0 auto' }}>
                         <h2 style={{ color: 'var(--text-color, #333)' }}>My Order History</h2>
