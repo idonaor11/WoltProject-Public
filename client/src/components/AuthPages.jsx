@@ -1,27 +1,34 @@
 import React, { useState } from 'react';
-import { useHistory } from 'react-router-dom'; // 🚀 יבוא כלי הניווט הרשמי של גרסה 5
+import { useHistory } from 'react-router-dom'; 
 import { useAuth } from '../context/AuthContext';
 
 const AuthPages = () => {
     const { login, register } = useAuth();
-    const history = useHistory(); // 🚀 אתחול הניווט
+    const history = useHistory(); // initilize nevigation
     
     const [isRegister, setIsRegister] = useState(false);
+    const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [isOwner, setIsOwner] = useState(false); 
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [isOwner, setIsOwner] = useState(false);
     const [userImage, setUserImage] = useState(''); 
     
-    // 📍 שדות להגדרת מיקום גיאוגרפי בפרופיל המשתמש
-    const [lat, setLat] = useState('32.0840'); // ברירת מחדל פתח תקווה
+    // fillds to location
+    const [lat, setLat] = useState('32.0840'); // defult 
     const [lon, setLon] = useState('34.8878');
     
     const [message, setMessage] = useState('');
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setMessage('');
-
+        
+        // you have to fill
+        if (isRegister && !fullName.trim()) {
+            setMessage('❌ Please enter your Full Name.');
+            return;
+        }
         if (!email || !password) {
             setMessage('❌ Please fill in all fields.');
             return;
@@ -30,36 +37,48 @@ const AuthPages = () => {
         const role = isOwner ? 'owner' : 'customer';
 
         if (isRegister) {
-            // 📝 בניית אובייקט מיקום מהקלט של המשתמש
+            // password validation
+            const passwordRegex = /^(?=.*[a-zA-Z])(?=.*\d).{8,}$/;
+            if (!passwordRegex.test(password)) {
+                setMessage('❌ Password must be at least 8 characters, including letters & numbers.');
+                return;
+            }
+
+            // confirm the password equal to the password confirm
+            if (password !== confirmPassword) {
+                setMessage('❌ Passwords do not match.');
+                return;
+            }
+
+            // build location object from lat/lon inputs, with fallback to default if parsing fails
             const userLocation = {
                 latitude: parseFloat(lat) || 32.0840,
                 longitude: parseFloat(lon) || 34.8878
             };
 
-            // מעבירים ל-register גם את המיקום והתמונה שבחר
-            const success = register(email, password, role, userImage, userLocation);
+            // call the register function from context and pass the user image and location
+            const success = await register(email, password, role, userImage, userLocation, fullName);
             
             if (success) {
                 setMessage('🎉 Registration successful! Switching to login...');
                 setTimeout(() => {
+                    // clear the filds after registration
                     setIsRegister(false);
                     setMessage('');
                     setPassword('');
+                    setConfirmPassword('');
+                    setFullName(''); 
                 }, 1500);
             } else {
                 setMessage('❌ Registration failed. Email might be taken.');
             }
         } else {
-            // 🔐 שלב ההתחברות: מעבירים את הנתונים ל-Context
-            const success = login(email, password, role);
+            // regular login flow
+            const success = await login(email, password, role);
             
             if (success) {
-                // 🚀 תיקון הבאג: ניווט כפוי באמצעות ה-Router כדי לרענן את ה-HomeScreen לפי ה-Role החדש
-                if (role === 'owner') {
-                    history.push('/manager');
-                } else {
-                    history.push('/');
-                }
+                // go to home page after successful login
+                history.push('/');
             } else {
                 setMessage('❌ Login failed. Invalid credentials or unauthorized role.');
             }
@@ -93,18 +112,14 @@ const AuthPages = () => {
                         {isRegister ? 'Create an account' : 'Welcome back!'}
                     </h2>
                 </div>
-
-                {/* Simulation badge */}
-                <div style={{
-                    textAlign: 'center', backgroundColor: '#fef3c7', color: '#92400e',
-                    padding: '6px 12px', borderRadius: '999px', fontSize: '11px',
-                    fontWeight: 700, marginBottom: '24px', display: 'inline-block',
-                    width: '100%', boxSizing: 'border-box',
-                }}>
-                    ⚠️ Local Offline Simulation Mode
-                </div>
-
+                
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    {isRegister && (
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Full Name *</label>
+                            <input type="text" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Eli Copter" style={inputStyle} required />
+                        </div>
+                    )}
                     <div>
                         <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Email Address</label>
                         <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@domain.com" style={inputStyle} required />
@@ -112,13 +127,41 @@ const AuthPages = () => {
                     <div>
                         <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Password</label>
                         <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" style={inputStyle} required />
+                        {isRegister && (
+                            <p style={{ margin: '6px 0 0 0', fontSize: '12px', color: 'var(--text-secondary)' }}>
+                                * Must be at least 8 characters, including letters & numbers.
+                            </p>
+                        )}
                     </div>
 
                     {isRegister && (
                         <>
                             <div>
-                                <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Avatar URL (optional)</label>
-                                <input type="text" value={userImage} onChange={e => setUserImage(e.target.value)} placeholder="https://..." style={inputStyle} />
+                                <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Confirm Password</label>
+                                <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="••••••••" style={inputStyle} required />
+                            </div>
+                            <div>
+                                <label style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px', color: 'var(--text-secondary)' }}>Profile Avatar</label>
+                                <input 
+                                    type="file" 
+                                    accept="image/*" 
+                                    onChange={(e) => {
+                                        const file = e.target.files[0];
+                                        if (file) {
+                                            if (file.size > 2 * 1024 * 1024) {
+                                                alert("❌ File size exceeds 2MB. Please choose a smaller image.");
+                                                e.target.value = "";
+                                                return;
+                                            }
+                                            const reader = new FileReader();
+                                            reader.onloadend = () => {
+                                                setUserImage(reader.result);
+                                            };
+                                            reader.readAsDataURL(file);
+                                        }
+                                    }}
+                                    style={{ ...inputStyle, padding: '8px', cursor: 'pointer' }} 
+                                />
                             </div>
                             <div style={{ display: 'flex', gap: '10px' }}>
                                 <div style={{ flex: 1 }}>
@@ -169,7 +212,7 @@ const AuthPages = () => {
 
                 <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '13px', color: 'var(--text-secondary)' }}>
                     {isRegister ? 'Already have an account? ' : "Don't have an account? "}
-                    <span onClick={() => { setIsRegister(!isRegister); setMessage(''); }}
+                    <span onClick={() => { setIsRegister(!isRegister); setMessage(''); setConfirmPassword(''); setFullName(''); }}
                         style={{ color: 'var(--brand, #009de0)', cursor: 'pointer', fontWeight: 700, textDecoration: 'underline' }}>
                         {isRegister ? 'Log in' : 'Sign up'}
                     </span>
@@ -178,7 +221,6 @@ const AuthPages = () => {
         </div>
     );
 };
-
 
 const inputStyle = {
     width: '100%',

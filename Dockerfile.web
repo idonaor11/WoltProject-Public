@@ -1,20 +1,19 @@
-# use an official Node.js runtime as a parent image
+# השתמש בגרסת נוד רשמית
 FROM node:20-alpine
 
-# initialize the working directory in the container
 WORKDIR /app
 
-# copy the package.json 
-COPY package*.json ./
+# מעתיקים את ה-package.json מתוך תיקיית client
+COPY client/package*.json ./
 
-# install the dependencies
+# מתקינים את חבילות הריאקט
 RUN npm install
 
-# copy the rest of the project files
-COPY . .
+# מעתיקים את כל קבצי הלקוח
+COPY client/ .
 
-# expose the port the server will listen on
+# הריאקט שלכם בדרך כלל רץ בתוך המכולה על פורט 3000
 EXPOSE 3000
 
-# the command to run when the container starts
-CMD ["node", "src/app.js"]
+# מריצים את ה-React (שנה ל-npm run dev אם אתם עובדים עם Vite)
+CMD ["npm", "start"]

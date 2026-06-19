@@ -2,14 +2,6 @@ import React, { createContext, useState, useContext, useEffect } from 'react';
 
 const AuthContext = createContext(null);
 
-// פונקציית עזר ליצירת דמוי-טוקן JWT בטוח (Base64) ללא שרת
-const generateMockJWT = (payloadData) => {
-    const header = btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }));
-    const payload = btoa(JSON.stringify(payloadData));
-    const signature = "mock_signature";
-    return `${header}.${payload}.${signature}`;
-};
-
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [token, setToken] = useState(localStorage.getItem('token') || null);
@@ -18,14 +10,20 @@ export const AuthProvider = ({ children }) => {
     useEffect(() => {
         if (token) {
             try {
-                // מפענחים את ה-JWT באופן בסיסי כדי לחלץ את התפקיד, המיקום והתמונה
+                // Decode the real JWT coming from the server
+                // Decode the real JWT coming from the server
                 const base64Url = token.split('.')[1];
                 const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
                 const payload = JSON.parse(window.atob(base64));
                 
                 setUser({
+                    id: payload.userId,
+                    id: payload.userId,
                     email: payload.email,
-                    role: payload.role, // 🔐 יקרא ישירות את התפקיד שנשתל בזמן הלוגין (owner או customer)
+                    name: payload.name, // extract the name from the token
+                    role: payload.role, 
+                    name: payload.name, // extract the name from the token
+                    role: payload.role, 
                     image: payload.image || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
                     location: payload.location
                 });
@@ -39,65 +37,109 @@ export const AuthProvider = ({ children }) => {
         setLoading(false);
     }, [token]);
 
-    // 🔐 פונקציית התחברות משופרת ומאובטחת המונעת התחזות ומאפשרת תפקיד מוגבל
-    const login = (email, password, requestedRole) => {
-        const registeredUsers = JSON.parse(localStorage.getItem('wolt_registered_users') || '[]');
-        const foundUser = registeredUsers.find(u => u.email?.toLowerCase() === email?.toLowerCase());
+    // Real login against the Express server on port 5000 with immediate state update
+    const login = async (email, password, requestedRole) => {
+        try {
+            const response = await fetch('http://localhost:5000/api/users/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, requestedRole }) //  Field name sync with backend
+            });
 
-        if (!foundUser) {
-            alert("המשתמש אינו קיים במערכת, אנא הירשם תחילה.");
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data.error || "Login failed. Please check your credentials.");
+                return false;
+            }
+    // Real login against the Express server on port 5000 with immediate state update
+    const login = async (email, password, requestedRole) => {
+        try {
+            const response = await fetch('http://localhost:5000/api/users/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, requestedRole }) //  Field name sync with backend
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data.error || "Login failed. Please check your credentials.");
+                return false;
+            }
+
+            // 1. save the token to localStorage
+            localStorage.setItem('token', data.token);
+            
+            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            const payload = JSON.parse(window.atob(base64));
+            
+            setUser({
+                id: payload.userId,
+                email: payload.email,
+                name: payload.name, //update state immediately after login too
+                role: payload.role, 
+                image: payload.image || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
+                location: payload.location
+            });
+
+            // 3. only after user state is updated, change the token state
+            setToken(data.token);
+            return true;
+        } catch (err) {
+            console.error("Login network error:", err);
+            alert("Network error with the server. Make sure the Express server is running on port 5000.");
             return false;
         }
-
-        if (foundUser.password !== password) {
-            alert("סיסמה שגויה!");
-            return false;
-        }
-
-        // 🛡️ חסימה 1: לקוח רגיל שמנסה להתחזות למנהל במסך
-        if (requestedRole === 'owner' && foundUser.role !== 'owner') {
-            alert("❌ גישה נדחתה: משתמש זה רשום כקוח ואינו מורשה להתחבר כמנהל מסעדה!");
-            return false;
-        }
-
-        // 🛡️ חסימה 2: מנהל שבחר להתחבר כמשתמש רגיל (בלי לסמן את ה-Checkbox)
-        // אנחנו קובעים את התפקיד בטוקן לפי מה שהוא ביקש במסך ההתחברות!
-        const finalRole = requestedRole === 'customer' ? 'customer' : foundUser.role;
-
-        const tokenPayload = {
-            email: foundUser.email,
-            role: finalRole, // 🔐 שתילת התפקיד הזמני בתוך הטוקן עצמו!
-            image: foundUser.image,
-            location: foundUser.location || { latitude: 32.0840, longitude: 34.8878 }
-        };
-
-        const generatedToken = generateMockJWT(tokenPayload);
-        localStorage.setItem('token', generatedToken);
-        setToken(generatedToken);
-        return true;
     };
 
-    // 📝 פונקציית רישום רשמית השומרת את המשתמש עם התפקיד שלו
-    const register = (email, password, role, image, location) => {
-        const registeredUsers = JSON.parse(localStorage.getItem('wolt_registered_users') || '[]');
-        
-        if (registeredUsers.some(u => u.email?.toLowerCase() === email?.toLowerCase())) {
-            alert("משתמש עם אימייל זה כבר קיים במערכת!");
+    // Register a new user directly with the Express server
+    const register = async (email, password, role, image, location, name) => {
+        try {
+            const response = await fetch('http://localhost:5000/api/users/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                // send the name to the server
+                body: JSON.stringify({ email, password, role, image, location, name })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data.error || "Registration failed.");
+                return false;
+            }
+    };
+
+    // Register a new user directly with the Express server
+    const register = async (email, password, role, image, location, name) => {
+        try {
+            const response = await fetch('http://localhost:5000/api/users/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                // send the name to the server
+                body: JSON.stringify({ email, password, role, image, location, name })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data.error || "Registration failed.");
+                return false;
+            }
+
+            alert("🎉 Registration was successful on the server! You can now log in.");
+            return true;
+        } catch (err) {
+            console.error("Register network error:", err);
+            alert("Network error with the server during registration.");
+            alert("🎉 Registration was successful on the server! You can now log in.");
+            return true;
+        } catch (err) {
+            console.error("Register network error:", err);
+            alert("Network error with the server during registration.");
             return false;
         }
-
-        const newUser = {
-            email,
-            password,
-            role, // השמירה המקורית ב-DB ('customer' או 'owner')
-            image: image || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
-            location: location || { latitude: 32.0840, longitude: 34.8878 }
-        };
-
-        registeredUsers.push(newUser);
-        localStorage.setItem('wolt_registered_users', JSON.stringify(registeredUsers));
-        alert("🎉 הרישום בוצע בהצלחה! כעת ניתן להתחבר.");
-        return true;
     };
 
     const logout = () => {
