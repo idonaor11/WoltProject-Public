@@ -1,4 +1,4 @@
-<img width="1895" height="906" alt="menu" src="https://github.com/user-attachments/assets/51e400be-bfe9-4ea0-b74c-7a613e56f295" /># Wolt Project - Food Delivery System
+# Wolt Project - Food Delivery System
 
 This project is a food ordering system featuring a React-based frontend and a Node.js/Express backend. The system supports user authentication, restaurant menu management, order placement, and dynamic theme switching (Dark/Light mode).
 
