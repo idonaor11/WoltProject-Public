@@ -1,58 +1,91 @@
-const product = [];
-let currentId = 1;
+const mongoose = require('mongoose');
 
-const createProduct = (productData) => {
-    const newProduct = {
-        id: currentId++,
+const productSchema = new mongoose.Schema(
+    {
+        restaurantId: { type: mongoose.Schema.Types.ObjectId, ref: 'Restaurant', required: true },
+        name: { type: String, required: true, trim: true },
+        description: { type: String, default: '' },
+        price: { type: Number, default: 0 },
+        image: { type: String, default: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500' },
+        isActive: { type: Boolean, default: true }
+    },
+    { timestamps: true }
+);
+
+const Product = mongoose.models.Product || mongoose.model('Product', productSchema);
+
+const toPublicProduct = (doc) => {
+    if (!doc) return null;
+    const obj = doc.toObject ? doc.toObject() : doc;
+    return {
+        id: obj._id.toString(),
+        restaurantId: obj.restaurantId.toString(),
+        name: obj.name,
+        description: obj.description,
+        price: obj.price,
+        image: obj.image,
+        isActive: obj.isActive
+    };
+};
+
+const createProduct = async (productData) => {
+    const created = await Product.create({
         isActive: true,
         ...productData
+    });
+    return toPublicProduct(created);
+};
+
+const getProductByRestaurantId = async (restaurantId, justActiveProducts = true) => {
+    if (!mongoose.Types.ObjectId.isValid(restaurantId)) {
+        return [];
+    }
+    const query = {
+        restaurantId: new mongoose.Types.ObjectId(restaurantId)
     };
-    product.push(newProduct);
-    return newProduct;
-};
-
-// the user will see only active products but as the administrator can choose to see all of them (if enter false)
-const getProductByRestaurantId = (restaurantId, justActiveProducts=true) => {
-    let restaurantProducts = product.filter(p => p.restaurantId === parseInt(restaurantId));
-    
     if (justActiveProducts) {
-        restaurantProducts = restaurantProducts.filter(p => p.isActive);
+        query.isActive = true;
     }
-    
-    return restaurantProducts;
+    const products = await Product.find(query);
+    return products.map(toPublicProduct);
 };
 
-const getProductById = (id) => {
-    return product.find(p => p.id === parseInt(id)) || null;
-};
-
-// get all the product.
-const getAllProducts = (justActiveProducts=true) => {
-    if (justActiveProducts) {
-        return product.filter(p => p.isActive);
-    }
-    return product;
-};
-
-const updateProduct = (id, newProductData) => {
-    const productIndex = product.findIndex(p => p.id === parseInt(id));
-    if (productIndex === -1) {
+const getProductById = async (id) => {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
         return null;
     }
-    product[productIndex] = {
-        ...product[productIndex],
-        ...newProductData
-    };
-    return product[productIndex];
+    const product = await Product.findById(id);
+    return toPublicProduct(product);
 };
 
-const deleteProduct = (id) => {
-    const productIndex = product.findIndex(p => p.id === parseInt(id));
-    if (productIndex === -1) {
+const getAllProducts = async (justActiveProducts = true) => {
+    const query = justActiveProducts ? { isActive: true } : {};
+    const products = await Product.find(query);
+    return products.map(toPublicProduct);
+};
+
+const updateProduct = async (id, newProductData) => {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        return null;
+    }
+    const updated = await Product.findByIdAndUpdate(
+        id,
+        { $set: newProductData },
+        { new: true }
+    );
+    return toPublicProduct(updated);
+};
+
+const deleteProduct = async (id) => {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
         return false;
     }
-    product[productIndex].isActive = false;
-    return true;
+    const updated = await Product.findByIdAndUpdate(
+        id,
+        { $set: { isActive: false } },
+        { new: true }
+    );
+    return !!updated;
 };
 
 module.exports = {
@@ -61,5 +94,6 @@ module.exports = {
     getProductById,
     getAllProducts,
     updateProduct,
-    deleteProduct
-};  
+    deleteProduct,
+    Product
+};

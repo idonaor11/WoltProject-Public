@@ -60,6 +60,24 @@ Infrastructure: Docker, Docker Compose.
 
 Communication: REST API, JWT Authentication.
 
+## MongoDB Foundation (Task 5 - Phase 1)
+
+- Backend persistence was migrated from in-memory arrays to MongoDB using Mongoose.
+- API responses keep the `id` field for frontend compatibility.
+- Database connection is configured via environment variables:
+  - `PORT` (default: `5000`)
+  - `MONGO_URI` (default in compose network: `mongodb://mongo:27017/wolt`)
+  - `JWT_SECRET` (fallback: `super_secret_key`)
+
+### Run with Docker Compose
+
+```bash
+docker compose up --build
+```
+
+MongoDB data is persisted in the named volume `mongo-data`.
+From host tools like MongoDB Compass, connect to `mongodb://127.0.0.1:27018`.
+
 ## Screenshots
 
 ### Login Screen

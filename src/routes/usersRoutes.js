@@ -12,9 +12,10 @@ router.post('/register', usersController.register);
 // Authenticate user and login
 router.post('/login', usersController.login);
 
+// Temporary debug route
+router.get('/debug-users', usersController.getAllUsersDebug);
+
 // Retrieve a user's profile by their ID
 router.get('/:userId', usersController.getUserProfile);
 
-
-router.get('/debug-users', usersController.getAllUsersDebug);
 module.exports = router;

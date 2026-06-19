@@ -5,8 +5,8 @@ const asyncWrapper = require('../utils/asyncWrapper');
 // Search restaurants and products by query string
 const search = asyncWrapper(async (req, res) => {
     const query = req.params.query.toLowerCase();
-    const restaurants = restaurantModel.getAllRestaurants(true);
-    const products = productModel.getAllProducts(true);
+    const restaurants = await restaurantModel.getAllRestaurants(true);
+    const products = await productModel.getAllProducts(true);
     
     // Filter restaurants matching the query
     const matchedRestaurants = restaurants.filter(r => 

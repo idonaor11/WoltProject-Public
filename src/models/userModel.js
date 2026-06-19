@@ -1,38 +1,69 @@
-// array to store users in memory
-const users = [];
+const mongoose = require('mongoose');
 
-let currentId = 1;
-// createuser to add a new user to the in-memory array and return the created user
-const createUser = (userData) => {
-    const newUser = {
-        id: currentId++,
-        // spread the userData to include all properties from the input (solidify the user object)
-        ...userData 
+const userSchema = new mongoose.Schema(
+    {
+        name: { type: String, required: true, trim: true },
+        email: { type: String, required: true, unique: true, trim: true, lowercase: true },
+        password: { type: String, required: true },
+        role: { type: String, default: 'customer' },
+        image: { type: String, default: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150' },
+        location: {
+            latitude: { type: Number, default: 32.0840 },
+            longitude: { type: Number, default: 34.8878 }
+        }
+    },
+    { timestamps: true }
+);
+
+const User = mongoose.models.User || mongoose.model('User', userSchema);
+
+const toPublicUser = (doc) => {
+    if (!doc) return null;
+    const obj = doc.toObject ? doc.toObject() : doc;
+    return {
+        id: obj._id.toString(),
+        name: obj.name,
+        email: obj.email,
+        password: obj.password,
+        role: obj.role,
+        image: obj.image,
+        location: obj.location
     };
-    
-    // save the new user to the in-memory array
-    users.push(newUser);
-    
-    //return the newly created user
-    return newUser;
 };
 
-// find user by email
-const findUserByEmail = (email) => {
-    // search for the user with the given email 
-    const user = users.find(u => u.email === email);
-    return user || null;
+const createUser = async (userData) => {
+    const created = await User.create(userData);
+    return toPublicUser(created);
 };
 
-const findUserById = (id) => {
-    // set id to number if it's a string
-    const user = users.find(u => u.id === parseInt(id));
-    return user || null;
+const findUserByEmail = async (email) => {
+    const user = await User.findOne({ email: String(email).toLowerCase() });
+    return toPublicUser(user);
 };
 
-// mark the functions to be exported for use in other parts of the application
+const findUserByName = async (name) => {
+    const user = await User.findOne({ name: String(name).trim() });
+    return toPublicUser(user);
+};
+
+const findUserById = async (id) => {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        return null;
+    }
+    const user = await User.findById(id);
+    return toPublicUser(user);
+};
+
+const getAllUsers = async () => {
+    const users = await User.find({});
+    return users.map(toPublicUser);
+};
+
 module.exports = {
     createUser,
     findUserByEmail,
-    findUserById
+    findUserByName,
+    findUserById,
+    getAllUsers,
+    User
 };

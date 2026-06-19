@@ -29,10 +29,14 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
         };
 
         try {
+            const token = localStorage.getItem('token');
             //  Sending a real POST request to the Express server
             const response = await fetch('http://localhost:5000/api/restaurants', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
                 body: JSON.stringify(restaurantData)
             });
 

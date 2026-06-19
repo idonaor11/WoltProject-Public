@@ -1,48 +1,76 @@
-const restaurant = [];
-let currentId = 1;
+const mongoose = require('mongoose');
 
-const createRestaurant = (restaurantData) => {
-    const newRestaurant = {
-        id: currentId++,
-        isActive: true,
-        ...restaurantData
+const restaurantSchema = new mongoose.Schema(
+    {
+        name: { type: String, required: true, trim: true },
+        foodType: { type: String, default: '' },
+        latitude: { type: Number, default: null },
+        longitude: { type: Number, default: null },
+        ownerEmail: { type: String, default: '' },
+        image: { type: String, default: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500' },
+        isActive: { type: Boolean, default: true }
+    },
+    { timestamps: true }
+);
+
+const Restaurant = mongoose.models.Restaurant || mongoose.model('Restaurant', restaurantSchema);
+
+const toPublicRestaurant = (doc) => {
+    if (!doc) return null;
+    const obj = doc.toObject ? doc.toObject() : doc;
+    return {
+        id: obj._id.toString(),
+        name: obj.name,
+        foodType: obj.foodType,
+        latitude: obj.latitude,
+        longitude: obj.longitude,
+        ownerEmail: obj.ownerEmail,
+        image: obj.image,
+        isActive: obj.isActive
     };
-    restaurant.push(newRestaurant);
-    return newRestaurant;
 };
 
-// the user will se only activ restaurants but as the admimin I can choose to see all of them (if I enter false)
-const getAllRestaurants = (justActiveRestaurants=true) => {
-    if (justActiveRestaurants) {
-        return restaurant.filter(r => r.isActive);
-    }
-    return restaurant;
+const createRestaurant = async (restaurantData) => {
+    const created = await Restaurant.create({ isActive: true, ...restaurantData });
+    return toPublicRestaurant(created);
 };
 
-// check if the restaurant exist and return it, if not return null
-const getRestaurantById = (id) => {
-    return restaurant.find(r => r.id === parseInt(id)) || null;
+const getAllRestaurants = async (justActiveRestaurants = true) => {
+    const query = justActiveRestaurants ? { isActive: true } : {};
+    const restaurants = await Restaurant.find(query);
+    return restaurants.map(toPublicRestaurant);
 };
 
-const updateRestaurant = (id, newRestaurantData) => {
-    const restaurantIndex = restaurant.findIndex(r => r.id === parseInt(id));
-    if (restaurantIndex === -1) {
+const getRestaurantById = async (id) => {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
         return null;
     }
-    restaurant[restaurantIndex] = {
-        ...restaurant[restaurantIndex],
-        ...newRestaurantData
-    };
-    return restaurant[restaurantIndex];
-}
+    const restaurant = await Restaurant.findById(id);
+    return toPublicRestaurant(restaurant);
+};
 
-const deleteRestaurant = (id) => {
-    const restaurantIndex = restaurant.findIndex(r => r.id === parseInt(id));
-    if (restaurantIndex === -1) {
+const updateRestaurant = async (id, newRestaurantData) => {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        return null;
+    }
+    const updated = await Restaurant.findByIdAndUpdate(
+        id,
+        { $set: newRestaurantData },
+        { new: true }
+    );
+    return toPublicRestaurant(updated);
+};
+
+const deleteRestaurant = async (id) => {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
         return false;
     }
-    restaurant[restaurantIndex].isActive = false;
-    return true;
+    const updated = await Restaurant.findByIdAndUpdate(
+        id,
+        { $set: { isActive: false } },
+        { new: true }
+    );
+    return !!updated;
 };
 
 module.exports = {
@@ -50,5 +78,6 @@ module.exports = {
     getAllRestaurants,
     getRestaurantById,
     updateRestaurant,
-    deleteRestaurant
+    deleteRestaurant,
+    Restaurant
 };

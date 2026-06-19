@@ -1,7 +1,8 @@
 const express = require('express');
 const cors = require('cors'); //  import CORS package to prevent browser blocking
+require('dotenv').config();
 const app = express();
-const port = 5000; //  change port to 5000 to avoid conflicts with React server
+const port = process.env.PORT || 5000; //  change port to 5000 to avoid conflicts with React server
 
 // enable CORS to allow React (from any port) to access the server's API
 app.use(cors());
@@ -14,9 +15,11 @@ const restaurantsRoutes = require('./routes/restaurantsRoutes');
 const productsRoutes = require('./routes/productsRoutes');
 const ordersRoutes = require('./routes/ordersRoutes');
 const searchRoutes = require('./routes/searchRoutes');
+const tokensRoutes = require('./routes/tokensRoutes');
 
-//  Default in-memory data seeder (runs once at startup)
+// Default database seeder (runs once at startup)
 const seedDatabase = require('./seed');
+const connectDB = require('./config/db');
 
 app.get('/api/test', (req, res) => {
     res.status(200).json({ message: "WoltProject Web Server is up and running on port 5000!" });
@@ -28,6 +31,8 @@ app.use('/api/restaurants', restaurantsRoutes);
 app.use('/api/products', productsRoutes); 
 app.use('/api/orders', ordersRoutes);
 app.use('/api/search', searchRoutes);
+app.use('/api/tokens', tokensRoutes);
+app.use('/api/restaurants', productsRoutes);
 
 // Handle 404 errors for undefined routes
 app.use((req, res) => {
@@ -40,9 +45,17 @@ app.use((err, req, res, next) => {
     res.status(500).json({ error: "Something went wrong!" });
 });
 
-//  Populate the in-memory store with default restaurants and products
-seedDatabase();
+async function startServer() {
+    try {
+        await connectDB();
+        await seedDatabase();
+        app.listen(port, '0.0.0.0', () => {
+            console.log(`Web server is running on http://localhost:${port}`);
+        });
+    } catch (error) {
+        console.error('Failed to start server:', error.message);
+        process.exit(1);
+    }
+}
 
-app.listen(port, '0.0.0.0', () => {
-    console.log(`Web server is running on http://localhost:${port}`);
-});
+startServer();

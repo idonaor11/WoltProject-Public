@@ -1,10 +1,10 @@
 const jwt = require('jsonwebtoken');
-const { findUserByEmail, createUser, findUserById } = require('../models/userModel');
+const { findUserByEmail, findUserByName, createUser, findUserById, getAllUsers } = require('../models/userModel');
 const asyncWrapper = require('../utils/asyncWrapper');
 
 // Register a new user
 const register = asyncWrapper(async (req, res) => {
-    const email = req.body.email;
+    const email = String(req.body.email || '').trim().toLowerCase();
     const password = req.body.password;
     const role = req.body.role || 'customer';
     const image = req.body.image;
@@ -15,13 +15,13 @@ const register = asyncWrapper(async (req, res) => {
         return res.status(400).json({ error: 'Name, email and password are required' });
     }
 
-    const existingUser = findUserByEmail(email);
+    const existingUser = await findUserByEmail(email);
     if (existingUser) {
         return res.status(400).json({ error: 'Email already exists' });
     }
 
     //  create the new user with all required fields for distance calculation and profile display
-    const newUser = createUser({ 
+    const newUser = await createUser({ 
         name,
         email, 
         password, 
@@ -35,17 +35,20 @@ const register = asyncWrapper(async (req, res) => {
 
 // Authenticate user and generate a JWT token
 const login = asyncWrapper(async (req, res) => {
-    const email = req.body.email;
+    const loginIdentifier = String(req.body.email || req.body.username || '').trim();
     const password = req.body.password;
     
     // dual compatibility for bug prevention: support both requestedRole from the form and role field
     const requestedRole = req.body.requestedRole || req.body.role || 'customer'; 
 
-    if (!email || !password) {
-        return res.status(400).json({ error: 'Email and password are required' });
+    if (!loginIdentifier || !password) {
+        return res.status(400).json({ error: 'Username/email and password are required' });
     }
 
-    const user = findUserByEmail(email);
+    let user = await findUserByEmail(loginIdentifier);
+    if (!user) {
+        user = await findUserByName(loginIdentifier);
+    }
 
     if (!user) {
         return res.status(401).json({ error: 'Invalid email or password' });
@@ -74,7 +77,7 @@ const login = asyncWrapper(async (req, res) => {
             image: user.image,
             location: user.location
         }, 
-        'super_secret_key',                     
+        process.env.JWT_SECRET || 'super_secret_key',
         { expiresIn: '1h' }                    
     );
 
@@ -84,21 +87,17 @@ const login = asyncWrapper(async (req, res) => {
 // Retrieve a user's profile by their ID
 const getUserProfile = asyncWrapper(async (req, res) => {
     const userId = req.params.userId;
-    const user = findUserById(userId);
+    const user = await findUserById(userId);
     if (!user) {
         return res.status(404).json({ error: 'User not found' });
     }
     return res.status(200).json(user);
 });
 
-module.exports = { register, getUserProfile, login };
-
-
 // temporary debug endpoint to view all users on the server
 const getAllUsersDebug = asyncWrapper(async (req, res) => {
-    const { users } = require('../models/userModel');
-    // return the array directly to the browser
-    return res.status(200).json(users || []);
+    const users = await getAllUsers();
+    return res.status(200).json(users);
 });
 
 

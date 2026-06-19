@@ -1,24 +1,34 @@
 const restaurantModel = require('../models/restaurantModel');
 const asyncWrapper = require('../utils/asyncWrapper');
 
+const isValidCoordinate = (value) => Number.isFinite(value);
+
 // Fetch all restaurants
 const getAllRestaurants = asyncWrapper(async (req, res) => {
-    const restaurants = restaurantModel.getAllRestaurants(true);
+    const restaurants = await restaurantModel.getAllRestaurants(true);
     return res.status(200).json(restaurants);
 });
 
 // Create a new restaurant
 const createRestaurant = asyncWrapper(async (req, res) => {
-    const { name, foodType, latitude, longitude, ownerEmail } = req.body;
-    if (!name) return res.status(400).json({ error: "Name is required" });
+    const { name, foodType } = req.body;
+    const latitude = Number(req.body.latitude);
+    const longitude = Number(req.body.longitude);
+
+    if (!name || !foodType) {
+        return res.status(400).json({ error: "Name and foodType are required" });
+    }
+    if (!isValidCoordinate(latitude) || !isValidCoordinate(longitude)) {
+        return res.status(400).json({ error: "Latitude and longitude must be valid numbers" });
+    }
     
     // create the restaurant on the server with all required fields (using your default image fallback)
-    const newRestaurant = restaurantModel.createRestaurant({
-        name,
-        foodType,
-        latitude: parseFloat(latitude),
-        longitude: parseFloat(longitude),
-        ownerEmail,
+    const newRestaurant = await restaurantModel.createRestaurant({
+        name: String(name).trim(),
+        foodType: String(foodType).trim(),
+        latitude,
+        longitude,
+        ownerEmail: req.user.email,
         image: req.body.image || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500'
     });
     
@@ -30,7 +40,7 @@ const createRestaurant = asyncWrapper(async (req, res) => {
 // Retrieve a specific restaurant by its ID
 const getRestaurantById = asyncWrapper(async (req, res) => {
     const id = req.params.id;
-    const restaurant = restaurantModel.getRestaurantById(id);
+    const restaurant = await restaurantModel.getRestaurantById(id);
     if (!restaurant) return res.status(404).json({ error: "Restaurant not found" });
     return res.status(200).json(restaurant);
 });
@@ -43,6 +53,14 @@ const updateRestaurant = asyncWrapper(async (req, res) => {
         return res.status(400).json({ error: "No data provided for update" });
     }
 
+    const existingRestaurant = await restaurantModel.getRestaurantById(id);
+    if (!existingRestaurant) {
+        return res.status(404).json({ error: "Restaurant not found" });
+    }
+    if (existingRestaurant.ownerEmail !== req.user.email) {
+        return res.status(403).json({ error: "Access denied. You can only update your own restaurants." });
+    }
+
     // edit protection: if an empty image is sent in the update, use the default
     const defaultRestImage = 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500';
     const updateData = {
@@ -50,10 +68,29 @@ const updateRestaurant = asyncWrapper(async (req, res) => {
         // if image was provided but empty, overwrite it with the default. if the field is absent, keep existing value.
         image: req.body.image === "" ? defaultRestImage : (req.body.image || undefined)
     };
+    if (updateData.latitude !== undefined) {
+        updateData.latitude = Number(updateData.latitude);
+        if (!isValidCoordinate(updateData.latitude)) {
+            return res.status(400).json({ error: "Latitude must be a valid number" });
+        }
+    }
+    if (updateData.longitude !== undefined) {
+        updateData.longitude = Number(updateData.longitude);
+        if (!isValidCoordinate(updateData.longitude)) {
+            return res.status(400).json({ error: "Longitude must be a valid number" });
+        }
+    }
+    if (updateData.name !== undefined && !String(updateData.name).trim()) {
+        return res.status(400).json({ error: "Restaurant name cannot be empty" });
+    }
+    if (updateData.foodType !== undefined && !String(updateData.foodType).trim()) {
+        return res.status(400).json({ error: "foodType cannot be empty" });
+    }
+    delete updateData.ownerEmail;
 
     Object.keys(updateData).forEach(key => updateData[key] === undefined && delete updateData[key]);
 
-    const updated = restaurantModel.updateRestaurant(id, updateData);
+    const updated = await restaurantModel.updateRestaurant(id, updateData);
     if (!updated) {
         return res.status(404).json({ error: "Restaurant not found" });
     }
@@ -63,7 +100,14 @@ const updateRestaurant = asyncWrapper(async (req, res) => {
 // Delete a restaurant by its ID
 const deleteRestaurant = asyncWrapper(async (req, res) => {
     const id = req.params.id;
-    const deleted = restaurantModel.deleteRestaurant(id);
+
+    const existingRestaurant = await restaurantModel.getRestaurantById(id);
+    if (!existingRestaurant) return res.status(404).json({ error: "Restaurant not found" });
+    if (existingRestaurant.ownerEmail !== req.user.email) {
+        return res.status(403).json({ error: "Access denied. You can only delete your own restaurants." });
+    }
+
+    const deleted = await restaurantModel.deleteRestaurant(id);
     if (!deleted) return res.status(404).json({ error: "Restaurant not found" });
     return res.status(204).send();
 });

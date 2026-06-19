@@ -1,6 +1,14 @@
-version: '3.8'
-
 services:
+  mongo:
+    image: mongo:7
+    container_name: wolt_mongo_container
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - wolt-network
+
   #  your backend (Express server)
   backend:
     build:
@@ -9,6 +17,12 @@ services:
     container_name: wolt_backend_container
     ports:
       - "5000:5000"  # maps host port 5000 to container port 5000 exposed by Node
+    environment:
+      - PORT=5000
+      - MONGO_URI=mongodb://mongo:27017/wolt
+      - JWT_SECRET=super_secret_key
+    depends_on:
+      - mongo
     networks:
       - wolt-network
 
@@ -28,3 +42,6 @@ services:
 networks:
   wolt-network:
     driver: bridge
+
+volumes:
+  mongo-data:
