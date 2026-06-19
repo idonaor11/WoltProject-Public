@@ -1,14 +1,14 @@
-# חסימת תיקיות node_modules בכל הרמות בפרויקט
+# exclude node_modules folders at all levels in the project
 node_modules/
 client/node_modules/
 **/node_modules/
 
-# קבצי גיט והגדרות
+# git files and settings
 .git/
 .gitignore
 .env
 
-# קבצי דוקר עצמם (כדי שלא ייכנסו לאימג')
+# docker-related files themselves (so they are not included in the image)
 Dockerfile
 Dockerfile.node
 Dockerfile.web
