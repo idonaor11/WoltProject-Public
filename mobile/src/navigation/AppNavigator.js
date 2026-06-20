@@ -1,0 +1,153 @@
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { Text } from "react-native";
+import { useAuth } from "../context/AuthContext";
+import { LoadingState } from "../components/ScreenState";
+import { AuthScreen } from "../screens/AuthScreen";
+import { RestaurantsScreen } from "../screens/RestaurantsScreen";
+import { RestaurantMenuScreen } from "../screens/RestaurantMenuScreen";
+import { OrdersScreen } from "../screens/OrdersScreen";
+import { ManagerScreen } from "../screens/ManagerScreen";
+import { ProfileScreen } from "../screens/ProfileScreen";
+import { colors } from "../theme/colors";
+
+const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+
+function TabLabel({ focused, label }) {
+  return (
+    <Text
+      style={{
+        color: focused ? colors.brand : colors.textSecondary,
+        fontWeight: focused ? "700" : "600",
+        fontSize: 12,
+      }}
+    >
+      {label}
+    </Text>
+  );
+}
+
+function CustomerTabs() {
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          height: 62,
+        },
+      }}
+    >
+      <Tab.Screen
+        name="RestaurantsTab"
+        component={RestaurantsScreen}
+        options={{
+          title: "Restaurants",
+          tabBarLabel: ({ focused }) => (
+            <TabLabel focused={focused} label="Restaurants" />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="OrdersTab"
+        component={OrdersScreen}
+        options={{
+          title: "Orders",
+          tabBarLabel: ({ focused }) => <TabLabel focused={focused} label="Orders" />,
+        }}
+      />
+      <Tab.Screen
+        name="ProfileTab"
+        component={ProfileScreen}
+        options={{
+          title: "Profile",
+          tabBarLabel: ({ focused }) => (
+            <TabLabel focused={focused} label="Profile" />
+          ),
+        }}
+      />
+    </Tab.Navigator>
+  );
+}
+
+function OwnerTabs() {
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          height: 62,
+        },
+      }}
+    >
+      <Tab.Screen
+        name="ManagerTab"
+        component={ManagerScreen}
+        options={{
+          title: "Manage",
+          tabBarLabel: ({ focused }) => <TabLabel focused={focused} label="Manage" />,
+        }}
+      />
+      <Tab.Screen
+        name="OrdersTab"
+        component={OrdersScreen}
+        options={{
+          title: "Orders",
+          tabBarLabel: ({ focused }) => <TabLabel focused={focused} label="Orders" />,
+        }}
+      />
+      <Tab.Screen
+        name="ProfileTab"
+        component={ProfileScreen}
+        options={{
+          title: "Profile",
+          tabBarLabel: ({ focused }) => (
+            <TabLabel focused={focused} label="Profile" />
+          ),
+        }}
+      />
+    </Tab.Navigator>
+  );
+}
+
+export function AppNavigator() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <LoadingState text="Restoring session..." />;
+  }
+
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.surface },
+        headerTintColor: colors.textPrimary,
+      }}
+    >
+      {!user ? (
+        <Stack.Screen
+          name="Auth"
+          component={AuthScreen}
+          options={{ headerShown: false }}
+        />
+      ) : (
+        <>
+          <Stack.Screen
+            name="HomeTabs"
+            component={user.role === "owner" ? OwnerTabs : CustomerTabs}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="RestaurantMenu"
+            component={RestaurantMenuScreen}
+            options={{ title: "Menu" }}
+          />
+        </>
+      )}
+    </Stack.Navigator>
+  );
+}
