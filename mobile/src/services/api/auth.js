@@ -8,8 +8,8 @@ export function registerUser(input) {
 }
 
 export function loginUser({ username, password, requestedRole }) {
-  return apiRequest("/api/tokens", {
+  return apiRequest("/api/users/login", {
     method: "POST",
-    body: { username, password, requestedRole },
+    body: { email: username, password, requestedRole },
   });
 }

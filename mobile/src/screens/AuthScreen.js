@@ -11,19 +11,23 @@ import {
 } from "react-native";
 import { useAuth } from "../context/AuthContext";
 import { FormInput } from "../components/FormInput";
+import { ImageInput } from "../components/ImageInput";
 import { PrimaryButton } from "../components/PrimaryButton";
-import { colors } from "../theme/colors";
+import { useTheme } from "../context/ThemeContext";
 import { validateLogin, validateRegister } from "../utils/validation";
 import { API_BASE_URL } from "../config/api";
 
 export function AuthScreen() {
   const { login, register } = useAuth();
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const [isRegisterMode, setIsRegisterMode] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [image, setImage] = useState("");
   const [latitude, setLatitude] = useState("32.0840");
   const [longitude, setLongitude] = useState("34.8878");
   const [loading, setLoading] = useState(false);
@@ -66,6 +70,7 @@ export function AuthScreen() {
           email: normalizedEmail,
           password,
           role,
+          image: image.trim(),
           location: {
             latitude: Number(latitude),
             longitude: Number(longitude),
@@ -75,6 +80,7 @@ export function AuthScreen() {
         setIsRegisterMode(false);
         setPassword("");
         setConfirmPassword("");
+        setImage("");
         return;
       }
 
@@ -138,6 +144,12 @@ export function AuthScreen() {
                   placeholder="********"
                   secureTextEntry
                 />
+                <ImageInput
+                  label="Profile Picture"
+                  value={image}
+                  onChangeImage={setImage}
+                  placeholder="https://example.com/photo.jpg"
+                />
                 <View style={styles.row}>
                   <View style={{ flex: 1 }}>
                     <FormInput
@@ -185,6 +197,7 @@ export function AuthScreen() {
               setMessage("");
               setPassword("");
               setConfirmPassword("");
+              setImage("");
             }}
           >
             <Text style={styles.switchLink}>
@@ -199,72 +212,74 @@ export function AuthScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  container: {
-    flexGrow: 1,
-    justifyContent: "center",
-    padding: 20,
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    gap: 14,
-  },
-  logo: {
-    fontSize: 34,
-    fontWeight: "900",
-    color: colors.brand,
-    textAlign: "center",
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "700",
-    textAlign: "center",
-    color: colors.textPrimary,
-  },
-  apiHint: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    textAlign: "center",
-  },
-  form: {
-    gap: 14,
-  },
-  row: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  roleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: colors.background,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 10,
-  },
-  roleLabel: {
-    color: colors.textPrimary,
-    fontWeight: "600",
-    flex: 1,
-    paddingRight: 10,
-  },
-  message: {
-    color: colors.danger,
-    textAlign: "center",
-  },
-  switchLink: {
-    color: colors.brandDark,
-    textAlign: "center",
-    textDecorationLine: "underline",
-    fontWeight: "600",
-  },
-});
+function makeStyles(colors) {
+  return StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    container: {
+      flexGrow: 1,
+      justifyContent: "center",
+      padding: 20,
+    },
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: 16,
+      padding: 20,
+      borderWidth: 1,
+      borderColor: colors.border,
+      gap: 14,
+    },
+    logo: {
+      fontSize: 34,
+      fontWeight: "900",
+      color: colors.brand,
+      textAlign: "center",
+    },
+    title: {
+      fontSize: 20,
+      fontWeight: "700",
+      textAlign: "center",
+      color: colors.textPrimary,
+    },
+    apiHint: {
+      fontSize: 12,
+      color: colors.textSecondary,
+      textAlign: "center",
+    },
+    form: {
+      gap: 14,
+    },
+    row: {
+      flexDirection: "row",
+      gap: 10,
+    },
+    roleRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      backgroundColor: colors.background,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 10,
+    },
+    roleLabel: {
+      color: colors.textPrimary,
+      fontWeight: "600",
+      flex: 1,
+      paddingRight: 10,
+    },
+    message: {
+      color: colors.danger,
+      textAlign: "center",
+    },
+    switchLink: {
+      color: colors.brandDark,
+      textAlign: "center",
+      textDecorationLine: "underline",
+      fontWeight: "600",
+    },
+  });
+}
