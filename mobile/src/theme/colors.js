@@ -1,4 +1,4 @@
-export const colors = {
+export const lightColors = {
   brand: "#00A9E0",
   brandDark: "#0087B4",
   accent: "#FF5A5F",
@@ -11,3 +11,19 @@ export const colors = {
   danger: "#D64545",
   warning: "#F39C12",
 };
+
+export const darkColors = {
+  brand: "#00A9E0",
+  brandDark: "#56C8EA",
+  accent: "#FF7A7D",
+  background: "#101820",
+  surface: "#182430",
+  border: "#2A3A48",
+  textPrimary: "#F4F7FB",
+  textSecondary: "#AAB7C4",
+  success: "#4ADE80",
+  danger: "#FF6B6B",
+  warning: "#FBBF24",
+};
+
+export const colors = { ...lightColors };
