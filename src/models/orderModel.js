@@ -25,9 +25,25 @@ const orderSchema = new mongoose.Schema(
 
 const Order = mongoose.models.Order || mongoose.model('Order', orderSchema);
 
+const formatOrderDate = (value) => new Date(value).toLocaleString('en-GB', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+});
+
+const getDateFromObjectId = (id) => {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        return null;
+    }
+    return new mongoose.Types.ObjectId(id).getTimestamp();
+};
+
 const toPublicOrder = (doc) => {
     if (!doc) return null;
     const obj = doc.toObject ? doc.toObject() : doc;
+    const fallbackDate = obj.createdAt || getDateFromObjectId(obj._id);
     return {
         id: obj._id.toString(),
         userId: obj.userId,
@@ -35,7 +51,8 @@ const toPublicOrder = (doc) => {
         restaurantName: obj.restaurantName,
         total: obj.total,
         items: obj.items,
-        date: obj.date,
+        date: obj.date || (fallbackDate ? formatOrderDate(fallbackDate) : ''),
+        createdAt: obj.createdAt,
         status: obj.status
     };
 };
@@ -43,6 +60,7 @@ const toPublicOrder = (doc) => {
 const createOrder = async (orderData) => {
     const created = await Order.create({
         status: 'good',
+        date: formatOrderDate(new Date()),
         ...orderData
     });
     return toPublicOrder(created);
