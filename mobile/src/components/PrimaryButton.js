@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from "react-native";
-import { colors } from "../theme/colors";
+import { useTheme } from "../context/ThemeContext";
 
 export function PrimaryButton({
   title,
@@ -7,6 +7,7 @@ export function PrimaryButton({
   variant = "primary",
   disabled = false,
 }) {
+  const { colors } = useTheme();
   const isDanger = variant === "danger";
   return (
     <Pressable

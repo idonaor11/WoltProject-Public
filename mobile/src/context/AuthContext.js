@@ -14,6 +14,21 @@ function parseJwt(token) {
   }
 }
 
+function isExpired(payload) {
+  return payload?.exp && payload.exp * 1000 <= Date.now();
+}
+
+function getUserFromPayload(payload) {
+  return {
+    id: payload.userId,
+    name: payload.name,
+    email: payload.email,
+    role: payload.role,
+    image: payload.image,
+    location: payload.location,
+  };
+}
+
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(null);
   const [user, setUser] = useState(null);
@@ -24,16 +39,9 @@ export function AuthProvider({ children }) {
       const storedToken = await AsyncStorage.getItem(TOKEN_KEY);
       if (storedToken) {
         const payload = parseJwt(storedToken);
-        if (payload?.userId) {
+        if (payload?.userId && !isExpired(payload)) {
           setToken(storedToken);
-          setUser({
-            id: payload.userId,
-            name: payload.name,
-            email: payload.email,
-            role: payload.role,
-            image: payload.image,
-            location: payload.location,
-          });
+          setUser(getUserFromPayload(payload));
         } else {
           await AsyncStorage.removeItem(TOKEN_KEY);
         }
@@ -57,14 +65,7 @@ export function AuthProvider({ children }) {
         await AsyncStorage.setItem(TOKEN_KEY, response.token);
         const payload = parseJwt(response.token);
         setToken(response.token);
-        setUser({
-          id: payload.userId,
-          name: payload.name,
-          email: payload.email,
-          role: payload.role,
-          image: payload.image,
-          location: payload.location,
-        });
+        setUser(getUserFromPayload(payload));
       },
       async register(input) {
         await registerUser(input);

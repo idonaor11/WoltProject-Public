@@ -9,12 +9,13 @@ import { RestaurantMenuScreen } from "../screens/RestaurantMenuScreen";
 import { OrdersScreen } from "../screens/OrdersScreen";
 import { ManagerScreen } from "../screens/ManagerScreen";
 import { ProfileScreen } from "../screens/ProfileScreen";
-import { colors } from "../theme/colors";
+import { useTheme } from "../context/ThemeContext";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 function TabLabel({ focused, label }) {
+  const { colors } = useTheme();
   return (
     <Text
       style={{
@@ -29,6 +30,7 @@ function TabLabel({ focused, label }) {
 }
 
 function CustomerTabs() {
+  const { colors } = useTheme();
   return (
     <Tab.Navigator
       screenOptions={{
@@ -73,6 +75,7 @@ function CustomerTabs() {
 }
 
 function OwnerTabs() {
+  const { colors } = useTheme();
   return (
     <Tab.Navigator
       screenOptions={{
@@ -84,6 +87,14 @@ function OwnerTabs() {
         },
       }}
     >
+      <Tab.Screen
+        name="RestaurantsTab"
+        component={RestaurantsScreen}
+        options={{
+          title: "Home",
+          tabBarLabel: ({ focused }) => <TabLabel focused={focused} label="Home" />,
+        }}
+      />
       <Tab.Screen
         name="ManagerTab"
         component={ManagerScreen}
@@ -116,6 +127,7 @@ function OwnerTabs() {
 
 export function AppNavigator() {
   const { user, loading } = useAuth();
+  const { colors } = useTheme();
 
   if (loading) {
     return <LoadingState text="Restoring session..." />;
