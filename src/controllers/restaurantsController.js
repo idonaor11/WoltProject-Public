@@ -3,9 +3,61 @@ const asyncWrapper = require('../utils/asyncWrapper');
 
 const isValidCoordinate = (value) => Number.isFinite(value);
 
+const calculateDistanceKm = (from, restaurant) => {
+    const userLat = Number(from.latitude);
+    const userLon = Number(from.longitude);
+    const restaurantLat = Number(restaurant.latitude);
+    const restaurantLon = Number(restaurant.longitude);
+
+    if (
+        !isValidCoordinate(userLat) ||
+        !isValidCoordinate(userLon) ||
+        !isValidCoordinate(restaurantLat) ||
+        !isValidCoordinate(restaurantLon)
+    ) {
+        return null;
+    }
+
+    const earthRadiusKm = 6371;
+    const toRadians = (degrees) => (degrees * Math.PI) / 180;
+    const dLat = toRadians(restaurantLat - userLat);
+    const dLon = toRadians(restaurantLon - userLon);
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRadians(userLat)) *
+        Math.cos(toRadians(restaurantLat)) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return earthRadiusKm * c;
+};
+
+const sortRestaurantsByDistance = (restaurants, location) =>
+    restaurants
+        .map((restaurant) => ({
+            ...restaurant,
+            distanceKm: calculateDistanceKm(location, restaurant)
+        }))
+        .sort((a, b) => {
+            if (a.distanceKm === null && b.distanceKm === null) return 0;
+            if (a.distanceKm === null) return 1;
+            if (b.distanceKm === null) return -1;
+            if (a.distanceKm !== b.distanceKm) return a.distanceKm - b.distanceKm;
+            return String(a.name || '').localeCompare(String(b.name || ''));
+        });
+
 // Fetch all restaurants
 const getAllRestaurants = asyncWrapper(async (req, res) => {
     const restaurants = await restaurantModel.getAllRestaurants(true);
+    const latitude = Number(req.query.latitude);
+    const longitude = Number(req.query.longitude);
+
+    if (isValidCoordinate(latitude) && isValidCoordinate(longitude)) {
+        return res.status(200).json(
+            sortRestaurantsByDistance(restaurants, { latitude, longitude })
+        );
+    }
+
     return res.status(200).json(restaurants);
 });
 

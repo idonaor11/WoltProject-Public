@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   FlatList,
+  Image,
   Modal,
   Pressable,
   RefreshControl,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { useAuth } from "../context/AuthContext";
@@ -18,13 +18,26 @@ import {
   getRestaurantProducts,
   getRestaurants,
 } from "../services/api/restaurants";
+import { FormInput } from "../components/FormInput";
+import { ImageInput } from "../components/ImageInput";
 import { EmptyState, ErrorState, LoadingState } from "../components/ScreenState";
 import { PrimaryButton } from "../components/PrimaryButton";
-import { colors } from "../theme/colors";
+import { useTheme } from "../context/ThemeContext";
 
 function ProductRow({ item, onDelete }) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   return (
     <View style={styles.productRow}>
+      {item.image ? (
+        <Image source={{ uri: item.image }} style={styles.productImage} />
+      ) : (
+        <View style={styles.productImageFallback}>
+          <Text style={styles.productImageText}>
+            {item.name?.trim()?.[0]?.toUpperCase() || "P"}
+          </Text>
+        </View>
+      )}
       <View style={{ flex: 1 }}>
         <Text style={styles.productName}>{item.name}</Text>
         <Text style={styles.productMeta}>Price: ${Number(item.price)}</Text>
@@ -38,6 +51,8 @@ function ProductRow({ item, onDelete }) {
 
 export function ManagerScreen() {
   const { token, user } = useAuth();
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -47,12 +62,15 @@ export function ManagerScreen() {
   const [productsLoading, setProductsLoading] = useState(false);
   const [restaurantName, setRestaurantName] = useState("");
   const [restaurantFoodType, setRestaurantFoodType] = useState("");
+  const [restaurantImage, setRestaurantImage] = useState("");
   const [restaurantLatitude, setRestaurantLatitude] = useState("32.084");
   const [restaurantLongitude, setRestaurantLongitude] = useState("34.887");
   const [productName, setProductName] = useState("");
   const [productDescription, setProductDescription] = useState("");
+  const [productImage, setProductImage] = useState("");
   const [productPrice, setProductPrice] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [showRestaurantForm, setShowRestaurantForm] = useState(false);
 
   const ownedRestaurants = useMemo(
     () =>
@@ -65,8 +83,14 @@ export function ManagerScreen() {
     [restaurants, user?.email]
   );
 
+  const isOwner = user?.role === "owner";
+
   const loadRestaurants = useCallback(async (refreshMode = false) => {
-    if (!token) return;
+    if (!token || !isOwner) {
+      setLoading(false);
+      setRefreshing(false);
+      return;
+    }
     if (refreshMode) {
       setRefreshing(true);
     } else {
@@ -82,7 +106,7 @@ export function ManagerScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [token]);
+  }, [isOwner, token]);
 
   const loadProducts = useCallback(async (restaurantId) => {
     setProductsLoading(true);
@@ -100,6 +124,13 @@ export function ManagerScreen() {
   useEffect(() => {
     loadRestaurants();
   }, [loadRestaurants]);
+
+  function clearRestaurantForm() {
+    setRestaurantName("");
+    setRestaurantFoodType("");
+    setRestaurantImage("");
+    setShowRestaurantForm(false);
+  }
 
   async function handleCreateRestaurant() {
     if (!restaurantName.trim() || !restaurantFoodType.trim()) {
@@ -120,9 +151,10 @@ export function ManagerScreen() {
         foodType: restaurantFoodType.trim(),
         latitude: lat,
         longitude: lon,
+        ownerEmail: user?.email,
+        image: restaurantImage.trim(),
       });
-      setRestaurantName("");
-      setRestaurantFoodType("");
+      clearRestaurantForm();
       setError("");
       await loadRestaurants(true);
     } catch (createError) {
@@ -169,10 +201,12 @@ export function ManagerScreen() {
       await createProduct(token, selectedRestaurant.id, {
         name: productName.trim(),
         description: productDescription.trim(),
+        image: productImage.trim(),
         price: parsedPrice,
       });
       setProductName("");
       setProductDescription("");
+      setProductImage("");
       setProductPrice("");
       setError("");
       await loadProducts(selectedRestaurant.id);
@@ -201,56 +235,85 @@ export function ManagerScreen() {
     return <LoadingState text="Loading your restaurants..." />;
   }
 
-  if (!token) {
-    return <EmptyState text="Log in as owner to manage restaurants." />;
+  if (!token || !isOwner) {
+    return <EmptyState text="Log in as a Restaurant Manager to manage restaurants." />;
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Owner Dashboard</Text>
+      <View style={styles.headerBlock}>
+        <Text style={styles.header}>Manager</Text>
+        <Text style={styles.subheader}>Create restaurants and manage menus</Text>
+      </View>
 
       {error ? <ErrorState text={error} /> : null}
 
-      <View style={styles.createCard}>
-        <Text style={styles.sectionTitle}>Create Restaurant</Text>
-        <TextInput
-          style={styles.input}
-          value={restaurantName}
-          onChangeText={setRestaurantName}
-          placeholder="Restaurant name"
-          placeholderTextColor={colors.textSecondary}
-        />
-        <TextInput
-          style={styles.input}
-          value={restaurantFoodType}
-          onChangeText={setRestaurantFoodType}
-          placeholder="Food type"
-          placeholderTextColor={colors.textSecondary}
-        />
-        <View style={styles.row}>
-          <TextInput
-            style={[styles.input, { flex: 1 }]}
-            value={restaurantLatitude}
-            onChangeText={setRestaurantLatitude}
-            keyboardType="numeric"
-            placeholder="Latitude"
-            placeholderTextColor={colors.textSecondary}
+      {showRestaurantForm ? (
+        <View style={styles.createCard}>
+          <Text style={styles.sectionTitle}>Restaurant Details</Text>
+          <FormInput
+            label="Restaurant Name"
+            value={restaurantName}
+            onChangeText={setRestaurantName}
+            placeholder="Restaurant name"
           />
-          <TextInput
-            style={[styles.input, { flex: 1 }]}
-            value={restaurantLongitude}
-            onChangeText={setRestaurantLongitude}
-            keyboardType="numeric"
-            placeholder="Longitude"
-            placeholderTextColor={colors.textSecondary}
+          <FormInput
+            label="Food Type"
+            value={restaurantFoodType}
+            onChangeText={setRestaurantFoodType}
+            placeholder="Food type"
           />
+          <ImageInput
+            label="Restaurant Image"
+            value={restaurantImage}
+            onChangeImage={setRestaurantImage}
+            placeholder="https://example.com/restaurant.jpg"
+          />
+          <View style={styles.row}>
+            <View style={{ flex: 1 }}>
+              <FormInput
+                label="Latitude"
+                value={restaurantLatitude}
+                onChangeText={setRestaurantLatitude}
+                keyboardType="numeric"
+                placeholder="Latitude"
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <FormInput
+                label="Longitude"
+                value={restaurantLongitude}
+                onChangeText={setRestaurantLongitude}
+                keyboardType="numeric"
+                placeholder="Longitude"
+              />
+            </View>
+          </View>
+          <View style={styles.actionRow}>
+            <View style={{ flex: 1 }}>
+              <PrimaryButton
+                title="Save Restaurant"
+                onPress={handleCreateRestaurant}
+                disabled={submitting}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <PrimaryButton
+                title="Cancel"
+                variant="danger"
+                onPress={clearRestaurantForm}
+                disabled={submitting}
+              />
+            </View>
+          </View>
         </View>
+      ) : (
         <PrimaryButton
           title="Add Restaurant"
-          onPress={handleCreateRestaurant}
+          onPress={() => setShowRestaurantForm(true)}
           disabled={submitting}
         />
-      </View>
+      )}
 
       <FlatList
         data={ownedRestaurants}
@@ -264,6 +327,15 @@ export function ManagerScreen() {
         ListEmptyComponent={<EmptyState text="You do not own restaurants yet." />}
         renderItem={({ item }) => (
           <View style={styles.restaurantCard}>
+            {item.image ? (
+              <Image source={{ uri: item.image }} style={styles.restaurantImage} />
+            ) : (
+              <View style={styles.restaurantImageFallback}>
+                <Text style={styles.restaurantImageText}>
+                  {item.name?.trim()?.[0]?.toUpperCase() || "R"}
+                </Text>
+              </View>
+            )}
             <Pressable
               onPress={() => {
                 setSelectedRestaurant(item);
@@ -273,6 +345,7 @@ export function ManagerScreen() {
             >
               <Text style={styles.restaurantName}>{item.name}</Text>
               <Text style={styles.restaurantMeta}>{item.foodType}</Text>
+              <Text style={styles.tapHint}>Tap to manage menu</Text>
             </Pressable>
             <Pressable onPress={() => handleDeleteRestaurant(item.id)}>
               <Text style={styles.deleteText}>Delete</Text>
@@ -293,27 +366,30 @@ export function ManagerScreen() {
 
           <View style={styles.createCard}>
             <Text style={styles.sectionTitle}>Create Product</Text>
-            <TextInput
-              style={styles.input}
+            <FormInput
+              label="Product Name"
               value={productName}
               onChangeText={setProductName}
               placeholder="Product name"
-              placeholderTextColor={colors.textSecondary}
             />
-            <TextInput
-              style={styles.input}
+            <FormInput
+              label="Description"
               value={productDescription}
               onChangeText={setProductDescription}
               placeholder="Description"
-              placeholderTextColor={colors.textSecondary}
             />
-            <TextInput
-              style={styles.input}
+            <ImageInput
+              label="Product Image"
+              value={productImage}
+              onChangeImage={setProductImage}
+              placeholder="https://example.com/dish.jpg"
+            />
+            <FormInput
+              label="Price"
               value={productPrice}
               onChangeText={setProductPrice}
               keyboardType="numeric"
               placeholder="Price"
-              placeholderTextColor={colors.textSecondary}
             />
             <PrimaryButton
               title="Add Product"
@@ -346,95 +422,141 @@ export function ManagerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-    padding: 16,
-    gap: 10,
-  },
-  header: {
-    color: colors.textPrimary,
-    fontSize: 24,
-    fontWeight: "800",
-  },
-  createCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    borderColor: colors.border,
-    borderWidth: 1,
-    padding: 12,
-    gap: 10,
-  },
-  sectionTitle: {
-    color: colors.textPrimary,
-    fontWeight: "700",
-    fontSize: 16,
-  },
-  row: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  input: {
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    backgroundColor: colors.surface,
-    color: colors.textPrimary,
-  },
-  restaurantCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 14,
-    marginBottom: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  restaurantName: {
-    color: colors.textPrimary,
-    fontWeight: "700",
-    fontSize: 16,
-  },
-  restaurantMeta: {
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  deleteText: {
-    color: colors.danger,
-    fontWeight: "700",
-  },
-  modalContainer: {
-    flex: 1,
-    backgroundColor: colors.background,
-    padding: 16,
-    gap: 10,
-  },
-  modalTitle: {
-    color: colors.textPrimary,
-    fontSize: 22,
-    fontWeight: "800",
-  },
-  productRow: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    borderColor: colors.border,
-    borderWidth: 1,
-    padding: 12,
-    marginBottom: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  productName: {
-    color: colors.textPrimary,
-    fontWeight: "700",
-  },
-  productMeta: {
-    color: colors.textSecondary,
-  },
-});
+function makeStyles(colors) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+      padding: 16,
+      gap: 10,
+    },
+    header: {
+      color: colors.textPrimary,
+      fontSize: 28,
+      fontWeight: "800",
+    },
+    headerBlock: {
+      gap: 2,
+    },
+    subheader: {
+      color: colors.textSecondary,
+      fontWeight: "600",
+    },
+    createCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 8,
+      borderColor: colors.border,
+      borderWidth: 1,
+      padding: 12,
+      gap: 10,
+    },
+    sectionTitle: {
+      color: colors.textPrimary,
+      fontWeight: "700",
+      fontSize: 16,
+    },
+    row: {
+      flexDirection: "row",
+      gap: 8,
+    },
+    actionRow: {
+      flexDirection: "row",
+      gap: 8,
+    },
+    restaurantCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 14,
+      marginBottom: 10,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+    },
+    restaurantImage: {
+      borderRadius: 8,
+      height: 58,
+      width: 58,
+    },
+    restaurantImageFallback: {
+      alignItems: "center",
+      backgroundColor: colors.background,
+      borderRadius: 8,
+      height: 58,
+      justifyContent: "center",
+      width: 58,
+    },
+    restaurantImageText: {
+      color: colors.brandDark,
+      fontSize: 22,
+      fontWeight: "900",
+    },
+    restaurantName: {
+      color: colors.textPrimary,
+      fontWeight: "700",
+      fontSize: 16,
+    },
+    restaurantMeta: {
+      color: colors.textSecondary,
+      marginTop: 2,
+    },
+    tapHint: {
+      color: colors.brandDark,
+      fontSize: 12,
+      fontWeight: "800",
+      marginTop: 4,
+    },
+    deleteText: {
+      color: colors.danger,
+      fontWeight: "700",
+    },
+    modalContainer: {
+      flex: 1,
+      backgroundColor: colors.background,
+      padding: 16,
+      gap: 10,
+    },
+    modalTitle: {
+      color: colors.textPrimary,
+      fontSize: 22,
+      fontWeight: "800",
+    },
+    productRow: {
+      backgroundColor: colors.surface,
+      borderRadius: 8,
+      borderColor: colors.border,
+      borderWidth: 1,
+      padding: 12,
+      marginBottom: 8,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    productImage: {
+      borderRadius: 8,
+      height: 52,
+      width: 52,
+    },
+    productImageFallback: {
+      alignItems: "center",
+      backgroundColor: colors.background,
+      borderRadius: 8,
+      height: 52,
+      justifyContent: "center",
+      width: 52,
+    },
+    productImageText: {
+      color: colors.brandDark,
+      fontSize: 18,
+      fontWeight: "900",
+    },
+    productName: {
+      color: colors.textPrimary,
+      fontWeight: "700",
+    },
+    productMeta: {
+      color: colors.textSecondary,
+    },
+  });
+}
