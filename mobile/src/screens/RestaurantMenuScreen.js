@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   Alert,
   FlatList,
@@ -9,7 +9,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { useAuth } from "../context/AuthContext";
 import { createOrder } from "../services/api/orders";
 import { getRestaurantProducts } from "../services/api/restaurants";
@@ -40,19 +40,26 @@ export function RestaurantMenuScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    async function loadProducts() {
-      try {
-        const data = await getRestaurantProducts(restaurant.id);
-        setProducts(Array.isArray(data) ? data : []);
-      } catch (loadError) {
-        setError(loadError.message || "Could not load menu.");
-      } finally {
-        setLoading(false);
-      }
+  const loadProducts = useCallback(async () => {
+    try {
+      const data = await getRestaurantProducts(restaurant.id);
+      setProducts(Array.isArray(data) ? data : []);
+      setError("");
+    } catch (loadError) {
+      setError(loadError.message || "Could not load menu.");
+    } finally {
+      setLoading(false);
     }
-    loadProducts();
   }, [restaurant.id]);
+
+  // Refetch on focus so a product added on the Manager tab shows up here
+  // without a manual reload. After the first load the spinner stays hidden,
+  // so the refetch updates the menu in place.
+  useFocusEffect(
+    useCallback(() => {
+      loadProducts();
+    }, [loadProducts])
+  );
 
   const cartSummary = useMemo(() => {
     let total = 0;

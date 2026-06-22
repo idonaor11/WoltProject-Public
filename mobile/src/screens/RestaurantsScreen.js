@@ -10,7 +10,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useAuth } from "../context/AuthContext";
 import { getRestaurants } from "../services/api/restaurants";
 import { searchByQuery } from "../services/api/search";
@@ -130,9 +130,13 @@ export function RestaurantsScreen() {
     }
   }, [currentLocation]);
 
-  useEffect(() => {
-    loadRestaurants();
-  }, [loadRestaurants]);
+  // Refetch whenever this screen regains focus (e.g. after a restaurant is
+  // created on the Manager tab), so the list never shows stale data.
+  useFocusEffect(
+    useCallback(() => {
+      loadRestaurants();
+    }, [loadRestaurants])
+  );
 
   useEffect(() => {
     async function runServerSearch() {
@@ -186,7 +190,9 @@ export function RestaurantsScreen() {
     userLocation,
   ]);
 
-  if (loading) {
+  // Only show the full-screen spinner on the first load; on-focus refetches
+  // update the list silently in the background.
+  if (loading && restaurants.length === 0) {
     return <LoadingState text="Loading restaurants..." />;
   }
 
