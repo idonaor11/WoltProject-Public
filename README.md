@@ -480,6 +480,14 @@ Expo 54 / React Native 0.81 / React 19, runs on iOS, Android, and web.
 
 ---
 
+## 9. Team Workflow (JIRA & Git)
+
+The development process was strictly managed using **JIRA** via Agile Sprints, ensuring organized teamwork and continuous integration.
+- **JIRA:** Work was divided into Epics, User Stories, and Tasks. We held regular status meetings (at least twice a week), assigned tasks to specific team members before work began, and tracked progress through designated states (To Do, In Progress, Code Review, Done). Blockers between tasks were actively mapped.
+- **Git & GitHub:** We enforced a strict **Feature Branch** workflow. Every task had a dedicated branch corresponding to its JIRA issue. Code was merged into the main branch exclusively via **Pull Requests (PRs)**. A mandatory Code Review phase was enforced, meaning the team member who opened the PR could not approve it themselves—approval from another team member was required before merging.
+
+---
+
 ## Wiki
 
 Long‑form documentation lives in the repository's `wiki/` directory (and is intended to be published
