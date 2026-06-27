@@ -9,6 +9,17 @@ services:
     networks:
       - wolt-network
 
+  #  C++ TCP recommendation server (wolt_app)
+  wolt-server:
+    build:
+      context: .
+      dockerfile: Dockerfile  # the C++ multi-stage build
+    container_name: wolt_server_container
+    ports:
+      - "12345:12345"
+    networks:
+      - wolt-network
+
   #  your backend (Express server)
   backend:
     build:
@@ -23,6 +34,7 @@ services:
       - JWT_SECRET=super_secret_key
     depends_on:
       - mongo
+      - wolt-server
     networks:
       - wolt-network
 
