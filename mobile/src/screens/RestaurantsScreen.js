@@ -16,6 +16,7 @@ import { getRestaurants } from "../services/api/restaurants";
 import { searchByQuery } from "../services/api/search";
 import { EmptyState, ErrorState, LoadingState } from "../components/ScreenState";
 import { useTheme } from "../context/ThemeContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 function toNumber(value) {
   const number = Number(value);
@@ -76,6 +77,7 @@ export function RestaurantsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [currentLocation, setCurrentLocation] = useState(user?.location || null);
+  const insets = useSafeAreaInsets();
 
   const localFilteredRestaurants = useMemo(() => {
     const q = search.toLowerCase().trim();
@@ -201,9 +203,9 @@ export function RestaurantsScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.header}>Restaurants</Text>
-      <Text style={styles.sortedBy}>Nearest restaurants first</Text>
+     <View style={[styles.container, { paddingTop: insets.top + 10 }]}>
+     <Text style={styles.header}>Restaurants</Text>
+     <Text style={styles.sortedBy}>Nearest restaurants first</Text>
       <TextInput
         style={styles.search}
         placeholder="Search by name or cuisine..."

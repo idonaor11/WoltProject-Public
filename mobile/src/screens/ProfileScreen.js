@@ -2,18 +2,20 @@ import { Image, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { PrimaryButton } from "../components/PrimaryButton";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export function ProfileScreen() {
+  const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
   const { colors, isDarkMode, toggleTheme } = useTheme();
   const styles = makeStyles(colors);
   const initial = user?.name?.trim()?.[0]?.toUpperCase() || "?";
 
   return (
-    <View style={styles.container}>
-      <View style={styles.headerBlock}>
-        <Text style={styles.header}>Account</Text>
-        <Text style={styles.subheader}>Your Wolt profile</Text>
+    <View style={[styles.container, { paddingTop: insets.top + 10 }]}>
+    <View style={styles.headerBlock}>
+      <Text style={styles.header}>Account</Text>
+      <Text style={styles.subheader}>Your Wolt profile</Text>
       </View>
       <View style={styles.card}>
         <View style={styles.avatar}>

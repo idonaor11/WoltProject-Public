@@ -16,8 +16,10 @@ import { PrimaryButton } from "../components/PrimaryButton";
 import { useTheme } from "../context/ThemeContext";
 import { validateLogin, validateRegister } from "../utils/validation";
 import { API_BASE_URL } from "../config/api";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export function AuthScreen() {
+  const insets = useSafeAreaInsets();
   const { login, register } = useAuth();
   const { colors } = useTheme();
   const styles = makeStyles(colors);
@@ -98,7 +100,7 @@ export function AuthScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.root}
+      style={[styles.root, { paddingTop: insets.top + 10 }]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView contentContainerStyle={styles.container}>

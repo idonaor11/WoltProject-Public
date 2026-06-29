@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { getOrder, getOrders } from "../services/api/orders";
 import { EmptyState, ErrorState, LoadingState } from "../components/ScreenState";
 import { useTheme } from "../context/ThemeContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 function formatOrderDate(order) {
   if (order?.date) {
@@ -43,6 +44,7 @@ function getDateFromObjectId(id) {
 }
 
 export function OrdersScreen() {
+  const insets = useSafeAreaInsets();
   const { logout, token } = useAuth();
   const { colors } = useTheme();
   const styles = makeStyles(colors);
@@ -105,8 +107,8 @@ export function OrdersScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.header}>My Orders</Text>
+    <View style={[styles.container, { paddingTop: insets.top + 10 }]}>
+    <Text style={styles.header}>My Orders</Text>
 
       <FlatList
         data={orders}

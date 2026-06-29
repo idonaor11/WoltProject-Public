@@ -23,6 +23,7 @@ import { ImageInput } from "../components/ImageInput";
 import { EmptyState, ErrorState, LoadingState } from "../components/ScreenState";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { useTheme } from "../context/ThemeContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 function ProductRow({ item, onDelete }) {
   const { colors } = useTheme();
@@ -50,6 +51,7 @@ function ProductRow({ item, onDelete }) {
 }
 
 export function ManagerScreen() {
+  const insets = useSafeAreaInsets();
   const { token, user } = useAuth();
   const { colors } = useTheme();
   const styles = makeStyles(colors);
@@ -240,7 +242,7 @@ export function ManagerScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top + 10 }]}>
       <View style={styles.headerBlock}>
         <Text style={styles.header}>Manager</Text>
         <Text style={styles.subheader}>Create restaurants and manage menus</Text>

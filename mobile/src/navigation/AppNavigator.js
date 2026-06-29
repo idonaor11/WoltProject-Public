@@ -11,6 +11,7 @@ import { OrdersScreen } from "../screens/OrdersScreen";
 import { ManagerScreen } from "../screens/ManagerScreen";
 import { ProfileScreen } from "../screens/ProfileScreen";
 import { useTheme } from "../context/ThemeContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -21,7 +22,7 @@ function TabLabel({ focused, label }) {
     <Text
       style={{
         color: focused ? colors.brand : colors.textSecondary,
-        fontWeight: focused ? "700" : "600",
+        fontWeight: focused ? "700": "600",
         fontSize: 12,
       }}
     >
@@ -32,6 +33,7 @@ function TabLabel({ focused, label }) {
 
 function CustomerTabs() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={{
@@ -41,7 +43,8 @@ function CustomerTabs() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          height: 62,
+          height: 60 + insets.bottom,
+          paddingBottom: insets.bottom || 10,
         },
       }}
     >
@@ -84,6 +87,7 @@ function CustomerTabs() {
 
 function OwnerTabs() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets(); 
   return (
     <Tab.Navigator
       screenOptions={{
@@ -93,7 +97,8 @@ function OwnerTabs() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          height: 62,
+          height: 60 + insets.bottom, 
+          paddingBottom: insets.bottom || 10, 
         },
       }}
     >
@@ -169,15 +174,26 @@ export function AppNavigator() {
       ) : (
         <>
           <Stack.Screen
-            name="HomeTabs"
+            name="Home Tabs"
             component={user.role === "owner" ? OwnerTabs : CustomerTabs}
             options={{ headerShown: false }}
           />
           <Stack.Screen
             name="RestaurantMenu"
             component={RestaurantMenuScreen}
-            options={{ title: "Menu" }}
+            options={({ navigation }) => ({
+              title: "Menu",
+              headerLeft: () => (
+              <Ionicons
+              name="arrow-back"
+              size={24}
+              color={colors.textPrimary}
+              style={{ padding: 10 }}
+              onPress={() => navigation.goBack()}
           />
+    ),
+  })}
+/>
         </>
       )}
     </Stack.Navigator>
