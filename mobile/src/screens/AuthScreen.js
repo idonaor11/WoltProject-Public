@@ -107,7 +107,6 @@ export function AuthScreen() {
           <Text style={styles.title}>
             {isRegisterMode ? "Create account" : "Welcome back"}
           </Text>
-          <Text style={styles.apiHint}>API: {API_BASE_URL}</Text>
 
           <View style={styles.form}>
             {isRegisterMode ? (

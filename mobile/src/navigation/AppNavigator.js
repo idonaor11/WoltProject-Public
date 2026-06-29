@@ -1,6 +1,7 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Text } from "react-native";
+import { Ionicons } from "@expo/vector-icons"; 
 import { useAuth } from "../context/AuthContext";
 import { LoadingState } from "../components/ScreenState";
 import { AuthScreen } from "../screens/AuthScreen";
@@ -35,6 +36,8 @@ function CustomerTabs() {
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
+        tabBarActiveTintColor: colors.brand, 
+        tabBarInactiveTintColor: colors.textSecondary, 
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
@@ -47,8 +50,9 @@ function CustomerTabs() {
         component={RestaurantsScreen}
         options={{
           title: "Restaurants",
-          tabBarLabel: ({ focused }) => (
-            <TabLabel focused={focused} label="Restaurants" />
+          tabBarLabel: ({ focused }) => <TabLabel focused={focused} label="Restaurants" />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? "restaurant" : "restaurant-outline"} size={size} color={color} />
           ),
         }}
       />
@@ -58,6 +62,9 @@ function CustomerTabs() {
         options={{
           title: "Orders",
           tabBarLabel: ({ focused }) => <TabLabel focused={focused} label="Orders" />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? "receipt" : "receipt-outline"} size={size} color={color} />
+          ),
         }}
       />
       <Tab.Screen
@@ -65,8 +72,9 @@ function CustomerTabs() {
         component={ProfileScreen}
         options={{
           title: "Profile",
-          tabBarLabel: ({ focused }) => (
-            <TabLabel focused={focused} label="Profile" />
+          tabBarLabel: ({ focused }) => <TabLabel focused={focused} label="Profile" />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? "person" : "person-outline"} size={size} color={color} />
           ),
         }}
       />
@@ -80,6 +88,8 @@ function OwnerTabs() {
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
+        tabBarActiveTintColor: colors.brand,
+        tabBarInactiveTintColor: colors.textSecondary,
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
@@ -93,6 +103,9 @@ function OwnerTabs() {
         options={{
           title: "Home",
           tabBarLabel: ({ focused }) => <TabLabel focused={focused} label="Home" />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? "home" : "home-outline"} size={size} color={color} />
+          ),
         }}
       />
       <Tab.Screen
@@ -101,6 +114,9 @@ function OwnerTabs() {
         options={{
           title: "Manage",
           tabBarLabel: ({ focused }) => <TabLabel focused={focused} label="Manage" />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? "briefcase" : "briefcase-outline"} size={size} color={color} />
+          ),
         }}
       />
       <Tab.Screen
@@ -109,6 +125,9 @@ function OwnerTabs() {
         options={{
           title: "Orders",
           tabBarLabel: ({ focused }) => <TabLabel focused={focused} label="Orders" />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? "receipt" : "receipt-outline"} size={size} color={color} />
+          ),
         }}
       />
       <Tab.Screen
@@ -116,8 +135,9 @@ function OwnerTabs() {
         component={ProfileScreen}
         options={{
           title: "Profile",
-          tabBarLabel: ({ focused }) => (
-            <TabLabel focused={focused} label="Profile" />
+          tabBarLabel: ({ focused }) => <TabLabel focused={focused} label="Profile" />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? "person" : "person-outline"} size={size} color={color} />
           ),
         }}
       />

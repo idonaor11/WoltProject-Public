@@ -1,5 +1,6 @@
 import { createElement } from "react";
 import { Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import * as ImagePicker from "expo-image-picker"; 
 import { FormInput } from "./FormInput";
 import { useTheme } from "../context/ThemeContext";
 
@@ -20,6 +21,28 @@ export function ImageInput({ label, value, onChangeImage, placeholder }) {
     reader.readAsDataURL(file);
   }
 
+ 
+  async function handleMobileFile() {
+ 
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (permissionResult.granted === false) {
+      alert("Permission to access camera roll is required!");
+      return;
+    }
+
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true, 
+      aspect: [1, 1], 
+      quality: 0.5, 
+    });
+
+    if (!result.canceled) {
+      onChangeImage(result.assets[0].uri);
+    }
+  }
+
   return (
     <View style={styles.wrapper}>
       <Text style={styles.label}>{label} (Optional)</Text>
@@ -32,28 +55,26 @@ export function ImageInput({ label, value, onChangeImage, placeholder }) {
           )}
         </View>
         <View style={styles.controls}>
-          {Platform.OS === "web"
-            ? createElement("input", {
-                type: "file",
-                accept: "image/*",
-                onChange: handleWebFile,
-                style: {
-                  border: `1px solid ${colors.border}`,
-                  borderRadius: 10,
-                  color: colors.textPrimary,
-                  padding: 10,
-                  width: "100%",
-                },
-              })
-            : (
-              <FormInput
-                label="Image URL"
-                value={value}
-                onChangeText={onChangeImage}
-                placeholder={placeholder}
-                keyboardType="url"
-              />
-            )}
+          {Platform.OS === "web" ? (
+            createElement("input", {
+              type: "file",
+              accept: "image/*",
+              onChange: handleWebFile,
+              style: {
+                border: `1px solid ${colors.border}`,
+                borderRadius: 10,
+                color: colors.textPrimary,
+                padding: 10,
+                width: "100%",
+              },
+            })
+          ) : (
+          
+            <Pressable onPress={handleMobileFile} style={styles.mobileUploadButton}>
+              <Text style={styles.mobileUploadText}>Choose from Gallery</Text>
+            </Pressable>
+          )}
+          
           {value ? (
             <Pressable onPress={() => onChangeImage("")}>
               <Text style={styles.removeText}>Remove image</Text>
@@ -103,11 +124,25 @@ function makeStyles(colors) {
     controls: {
       flex: 1,
       gap: 8,
+      justifyContent: "center",
     },
     removeText: {
       color: colors.danger,
       fontWeight: "700",
       textAlign: "center",
+    },
+    
+    mobileUploadButton: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 8,
+      padding: 12,
+      alignItems: "center",
+    },
+    mobileUploadText: {
+      color: colors.textPrimary,
+      fontWeight: "600",
     },
   });
 }
