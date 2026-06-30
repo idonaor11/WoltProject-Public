@@ -64,7 +64,7 @@ The development process was strictly managed using **JIRA** via Agile Sprints, e
 3. Wait until the terminal output confirms that the backend servers are running and listening. Do not close this terminal.
 
 **Step 2: Initialize Mobile Application**
-1. Open a **second** terminal and navigate to the mobile directory:
+1. Open a **second** terminal in the root directory of the project, then navigate to the mobile directory:
    ```bash
    cd mobile
    ```
