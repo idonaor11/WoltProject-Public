@@ -174,7 +174,7 @@ export function AppNavigator() {
       ) : (
         <>
           <Stack.Screen
-            name="Home Tabs"
+            name="HomeTabs"
             component={user.role === "owner" ? OwnerTabs : CustomerTabs}
             options={{ headerShown: false }}
           />
