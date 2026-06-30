@@ -2,13 +2,25 @@
 
 This page demonstrates the complete workflow of the Wolt Project 3 system, fulfilling the requirements for end-to-end execution, user authentication with input validation, and core CRUD operations.
 
-## 1. Environment Startup (Docker Compose)
-The entire system (MongoDB, Node.js Backend, React Web App, and the C++ Recommendation Server) is launched seamlessly using a single command.
+## 1. Environment Startup (Two-Terminal Setup)
+The system execution is divided into two distinct processes to launch the core infrastructure and the mobile client.
+
+**Terminal 1: Core Infrastructure (Docker Compose)**
+The backend infrastructure (MongoDB, Node.js Backend, React Web App, and the C++ Recommendation Server) is launched seamlessly using a single command.
 
 **Command Executed:** `docker compose up --build`
-
 ![Docker Startup](../Images/wiki_docker_startup.png)
 *> **Note to Examiner:** The terminal output above confirms all four tiers, including the `wolt-server` TCP engine, have successfully booted and are connected to the `wolt-network`.*
+
+**Terminal 2: Mobile Application (Expo)**
+A second terminal is used exclusively to launch the React Native mobile app via the Expo Metro Bundler, ensuring it connects dynamically to the local network.
+
+**Commands Executed:**
+```bash
+cd mobile
+npx expo start -c
+```
+![Expo Startup](../Images/wiki_expo_startup.png)
 
 ---
 
