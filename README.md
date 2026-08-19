@@ -1,15 +1,10 @@
-# Wolt Project 3 — Distributed Food‑Delivery & Recommendation System
+# Wolt Project  — Distributed Food‑Delivery & Recommendation System
 
 A four‑tier food‑ordering platform built as an academic systems project. It combines a
 low‑level **C++ TCP recommendation engine**, a **Node.js / Express MVC backend** backed by
 **MongoDB**, a **React** single‑page web client, and a **React Native (Expo)** mobile app.
 
 > **Authors:** Ilay Helfgott · Andashaw Tefalet · Ido Naor
-> **Repository:** https://github.com/AndyTefalet/WoltProject3.git (Branch: `assignment_5`)
-
-### ⚠️ Important 
-The final deliverables for this submission are located **exclusively** on the `assignment_5` branch. 
-Please ensure you switch to this branch before building or evaluating the environment: `git checkout assignment_5`
 
 ---
 
